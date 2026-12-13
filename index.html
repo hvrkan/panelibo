@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Panelibo" />
+<meta name="theme-color" content="#0f141f" />
+<title>Panelibo — Tek Ekran Canlı Komuta Merkezi</title>
+<style>
+  :root {
+    --bg:#0f141f; --card:#171e2e; --card-alt:#1e273b; --card-sel:#23304a; --border:#2a354d;
+    --primary:#60a5fa; --primary-bg:#1e3252;
+    --mint:#34d399; --mint-bg:#163832;
+    --rose:#fb7185; --rose-bg:#3b1e2b;
+    --amber:#fbbf24; --amber-bg:#382c19;
+    --lavender:#a78bfa; --lavender-bg:#282245;
+    --cyan:#38bdf8;
+    --text:#e2e8f0; --text-sub:#94a3b8; --text-muted:#64748b;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { font-size:clamp(11px, .45vw + 8px, 15px); }
+  html, body {
+    margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+    height:100%; overflow:hidden; font-size:1rem;
+  }
+  a { color:var(--primary); }
+
+  .dashboard-shell { display:flex; flex-direction:column; height:100vh; height:100dvh; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); }
+
+  /* ÜST ŞERİT */
+  .top-bar { background:var(--card); border-bottom:1px solid var(--border); padding:.4rem .6rem; display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-shrink:0; }
+  .brand-box { display:flex; align-items:center; gap:.4rem; font-weight:900; font-size:1.2rem; color:var(--primary); white-space:nowrap; }
+  .live-badge { font-size:.8rem; font-weight:800; background:var(--mint-bg); color:var(--mint); padding:.15rem .5rem; border-radius:999px; cursor:pointer; }
+  .live-badge.off { background:var(--card-alt); color:var(--text-sub); }
+  .top-btns { display:flex; align-items:center; gap:.3rem; flex-wrap:wrap; justify-content:flex-end; }
+  .btn { border:none; border-radius:6px; padding:.3rem .55rem; font-size:.9rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:.25rem; white-space:nowrap; font-family:inherit; }
+  .btn:active { filter:brightness(1.25); }
+  .btn-amber{background:var(--amber-bg);color:var(--amber);} .btn-mint{background:var(--mint-bg);color:var(--mint);}
+  .btn-lav{background:var(--lavender-bg);color:var(--lavender);} .btn-rose{background:var(--rose-bg);color:var(--rose);}
+  .btn-blue{background:var(--primary-bg);color:var(--primary);} .btn-alt{background:var(--card-alt);color:var(--text);}
+  .btn.sm { padding:.15rem .4rem; font-size:.8rem; }
+
+  /* PİYASA ŞERİDİ */
+  .ticker-strip { background:var(--bg); border-bottom:1px solid var(--border); padding:.3rem .6rem; display:flex; align-items:center; gap:.4rem; overflow-x:auto; white-space:nowrap; flex-shrink:0; scrollbar-width:none; }
+  .ticker-strip::-webkit-scrollbar { display:none; }
+  .tick { background:var(--card); border:1px solid var(--border); border-radius:6px; padding:.15rem .45rem; font-size:.9rem; display:inline-flex; align-items:center; gap:.3rem; }
+  .tick .tl { color:var(--text-sub); font-size:.8rem; }
+  .tick .tv { font-weight:800; }
+  .tick .tc { font-size:.75rem; font-weight:700; }
+  .up { color:var(--mint); } .down { color:var(--rose); }
+  .c-mint{color:var(--mint);} .c-blue{color:var(--primary);} .c-amber{color:var(--amber);} .c-lav{color:var(--lavender);} .c-cyan{color:var(--cyan);}
+
+  /* ANA IZGARA */
+  .workspace-grid { flex:1; display:grid; grid-template-columns:1.15fr 1.15fr .95fr; gap:.4rem; padding:.4rem; overflow:hidden; min-height:0; }
+  .col-right { display:flex; flex-direction:column; gap:.4rem; min-height:0; overflow:hidden; }
+  .col-right .pane { flex:1 1 0; }
+  .col-right .p-research { flex-grow:1.25; } .col-right .p-city { flex-grow:1.2; } .col-right .p-radar { flex-grow:.7; }
+
+  @media (max-width:760px) {
+    .workspace-grid { grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.55fr); }
+    .col-right { display:contents; }
+    .col-right .p-radar { grid-column:1 / -1; }
+    .lbl { display:none; }
+    .brand-box { font-size:1rem; }
+  }
+
+  .pane { background:var(--card); border:1px solid var(--border); border-radius:8px; display:flex; flex-direction:column; overflow:hidden; min-height:0; min-width:0; }
+  .pane.maxed { position:fixed; top:0; left:0; right:0; bottom:0; z-index:55; border-radius:0; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); }
+  .pane-head { background:var(--card-alt); border-bottom:1px solid var(--border); padding:.3rem .45rem; display:flex; align-items:center; justify-content:space-between; gap:.3rem; flex-shrink:0; }
+  .pane-title { font-size:.9rem; font-weight:800; color:var(--cyan); text-transform:uppercase; letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pane-tools { display:flex; align-items:center; gap:.25rem; }
+  .pane-status { font-size:.7rem; color:var(--text-muted); white-space:nowrap; }
+  .pane-subbar { padding:.3rem .35rem; border-bottom:1px solid var(--border); display:flex; gap:.25rem; overflow-x:auto; flex-shrink:0; scrollbar-width:none; align-items:center; }
+  .pane-subbar::-webkit-scrollbar { display:none; }
+  .mini-chip { background:var(--bg); color:var(--text-sub); border:1px solid var(--border); border-radius:5px; padding:.15rem .4rem; font-size:.8rem; font-weight:700; white-space:nowrap; cursor:pointer; font-family:inherit; }
+  .mini-chip.active { background:var(--primary-bg); color:var(--primary); border-color:var(--primary); }
+  .mini-chip .n { color:var(--text-muted); font-weight:600; margin-left:.2rem; }
+  .mini-search { padding:.3rem .35rem; border-bottom:1px solid var(--border); display:flex; gap:.25rem; flex-shrink:0; }
+  .mini-input { flex:1; min-width:0; background:var(--bg); border:1px solid var(--border); border-radius:5px; padding:.25rem .45rem; color:var(--text); font-size:.9rem; outline:none; font-family:inherit; }
+  .mini-input:focus { border-color:var(--primary); }
+  .pane-body { flex:1; overflow-y:auto; padding:.3rem; -webkit-overflow-scrolling:touch; min-height:0; }
+
+  /* SATIRLAR */
+  .item-row { background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:.4rem .5rem; margin-bottom:.3rem; cursor:pointer; display:flex; gap:.45rem; }
+  .item-row:active, .item-row:hover { background:var(--card-sel); border-color:var(--primary); }
+  .item-row.read .item-title { color:var(--text-sub); font-weight:600; }
+  .item-row.kw { border-left:3px solid var(--amber); }
+  .item-row .ir-main { flex:1; min-width:0; }
+  .item-row .thumb { width:3.6rem; height:3.6rem; object-fit:cover; border-radius:5px; flex-shrink:0; background:var(--card-alt); }
+  .item-meta { display:flex; justify-content:space-between; gap:.3rem; font-size:.77rem; color:var(--primary); font-weight:800; margin-bottom:.15rem; }
+  .item-meta .t { color:var(--text-muted); font-weight:600; white-space:nowrap; }
+  .item-title { font-size:.97rem; font-weight:700; line-height:1.28; color:#f8fafc; }
+  .item-desc { font-size:.82rem; color:var(--text-sub); margin-top:.15rem; line-height:1.28; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .new-badge { background:var(--rose-bg); color:var(--rose); font-size:.65rem; font-weight:900; padding:0 .3rem; border-radius:4px; margin-right:.3rem; }
+  .empty { padding:.6rem; color:var(--text-sub); font-size:.9rem; line-height:1.4; }
+
+  /* MAÇ KARTLARI */
+  .lg-head { font-size:.78rem; font-weight:800; color:var(--cyan); padding:.25rem .2rem .15rem; display:flex; justify-content:space-between; position:sticky; top:-.3rem; background:var(--card); z-index:1; }
+  .lg-head span { color:var(--text-muted); font-weight:600; }
+  .m-card { background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:.4rem .5rem; margin-bottom:.3rem; cursor:pointer; }
+  .m-card:hover { background:var(--card-sel); }
+  .m-card.live { border-left:3px solid var(--rose); }
+  .m-card.fav { border-color:var(--amber); }
+  .m-top { display:flex; justify-content:space-between; align-items:center; font-size:.78rem; margin-bottom:.25rem; gap:.3rem; }
+  .m-teams { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:.3rem; font-size:.95rem; font-weight:700; }
+  .m-team { display:flex; align-items:center; gap:.25rem; min-width:0; }
+  .m-team span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .m-team.away { justify-content:flex-end; text-align:right; }
+  .m-logo { width:1.3rem; height:1.3rem; object-fit:contain; flex-shrink:0; }
+  .m-score { background:var(--card-alt); border:1px solid var(--border); border-radius:4px; padding:.1rem .4rem; font-size:1rem; font-weight:900; text-align:center; min-width:3.2rem; }
+  .m-score.live { background:var(--rose-bg); border-color:var(--rose); color:var(--rose); }
+  .m-events { margin-top:.25rem; padding-top:.2rem; border-top:1px dashed var(--border); font-size:.78rem; color:var(--text-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .b-live { color:var(--rose); font-weight:800; animation:pulse 1.4s infinite; }
+  .b-pre { color:var(--text-sub); } .b-post { color:var(--mint); font-weight:700; } .b-spec { color:var(--amber); font-weight:700; }
+  @keyframes pulse { 50% { opacity:.45; } }
+  .day-nav { display:flex; align-items:center; gap:.25rem; }
+  .day-label { font-size:.85rem; font-weight:800; color:var(--text); min-width:6rem; text-align:center; cursor:pointer; }
+
+  /* SHEET'LER */
+  .sheet { position:fixed; top:0; left:0; right:0; bottom:0; background:var(--bg); z-index:60; display:none; flex-direction:column; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); }
+  .sheet.open { display:flex; }
+  .sheet-top { background:var(--card); border-bottom:1px solid var(--border); padding:.6rem .9rem; display:flex; justify-content:space-between; align-items:center; gap:.5rem; flex-wrap:wrap; }
+  .sheet-body { flex:1; overflow-y:auto; padding:.9rem; font-size:1.1rem; line-height:1.55; max-width:62rem; width:100%; margin:0 auto; }
+  .sub-tabs { display:flex; gap:.4rem; padding:.5rem .9rem; background:var(--card-alt); border-bottom:1px solid var(--border); overflow-x:auto; }
+  .sub-tabs .mini-chip { font-size:.95rem; padding:.3rem .65rem; }
+  .stat-row { margin-bottom:.8rem; }
+  .stat-labels { display:flex; justify-content:space-between; font-size:1rem; font-weight:700; margin-bottom:.2rem; }
+  .stat-bar-bg { height:.45rem; background:var(--card-alt); border-radius:999px; overflow:hidden; display:flex; }
+  .stat-bar-home { background:var(--primary); height:100%; } .stat-bar-away { background:var(--mint); height:100%; }
+  .tl-item { display:flex; align-items:center; gap:.6rem; padding:.5rem 0; border-bottom:1px solid var(--border); font-size:1rem; }
+  .tl-item.away-side { flex-direction:row-reverse; text-align:right; }
+  .tl-min { background:var(--card-alt); color:var(--amber); font-weight:800; font-size:.9rem; padding:.1rem .45rem; border-radius:5px; min-width:3.2rem; text-align:center; flex-shrink:0; }
+  .lineup-grid { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; }
+  .player-row { padding:.25rem 0; border-bottom:1px solid var(--border); font-size:.97rem; display:flex; justify-content:space-between; gap:.4rem; }
+  .st-table { width:100%; border-collapse:collapse; font-size:.97rem; }
+  .st-table th { text-align:left; color:var(--text-sub); padding:.35rem .3rem; border-bottom:1px solid var(--border); }
+  .st-table td { padding:.4rem .3rem; border-bottom:1px solid var(--border); }
+  .st-table tr.favrow td { background:var(--amber-bg); }
+  .card-box { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:.8rem; margin-bottom:.8rem; }
+  .full-input { width:100%; background:var(--card-alt); border:1px solid var(--border); border-radius:7px; padding:.55rem; color:var(--text); font-size:1rem; margin-top:.25rem; font-family:inherit; }
+  .form-badge { display:inline-block; width:1.5rem; height:1.5rem; line-height:1.5rem; text-align:center; border-radius:4px; font-weight:800; font-size:.85rem; margin-right:.2rem; }
+  .fW { background:var(--mint-bg); color:var(--mint); } .fD { background:var(--amber-bg); color:var(--amber); } .fL { background:var(--rose-bg); color:var(--rose); }
+  .reader-img { width:100%; max-height:18rem; object-fit:cover; border-radius:10px; margin-bottom:.8rem; }
+  .kwchip { display:inline-flex; align-items:center; gap:.25rem; background:var(--amber-bg); color:var(--amber); border-radius:5px; padding:.1rem .4rem; font-size:.82rem; font-weight:700; margin:0 .25rem .25rem 0; }
+  .kwchip b { color:var(--rose); cursor:pointer; }
+  .sec-title { font-size:.75rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin:.4rem 0 .2rem; }
+
+  .toast { position:fixed; bottom:.8rem; left:.8rem; right:.8rem; background:var(--card-sel); border:1px solid var(--amber); color:var(--text); padding:.55rem .7rem; border-radius:8px; font-size:.95rem; font-weight:700; z-index:90; display:none; }
+</style>
+<script>
+if(!Promise.any){Promise.any=function(ps){return new Promise(function(res,rej){var n=0;ps=Array.prototype.slice.call(ps);if(!ps.length)return rej(new Error("none"));ps.forEach(function(p){Promise.resolve(p).then(res,function(){if(++n===ps.length)rej(new Error("All promises were rejected"));});});});};}
+window.addEventListener("error",function(e){var d=document.getElementById("fatalBox");if(!d){d=document.createElement("div");d.id="fatalBox";d.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#7f1d1d;color:#fff;font:12px/1.4 sans-serif;padding:8px 10px;word-break:break-all";(document.body||document.documentElement).appendChild(d);}d.textContent="Hata: "+(e.message||"bilinmiyor")+" (satır "+(e.lineno||"?")+")";});
+</script>
+</head>
+<body>
+<div class="dashboard-shell">
+  <!-- 1. ÜST BAR -->
+  <div class="top-bar">
+    <div class="brand-box">
+      <span>Panelibo</span>
+      <span class="live-badge" id="liveBadge" onclick="toggleAutoRefresh()" title="Otomatik yenilemeyi aç/kapat">● 15s</span>
+    </div>
+    <div class="top-btns">
+      <button class="btn btn-amber" onclick="runMorningBriefing()">☀️<span class="lbl"> Brifing</span></button>
+      <button class="btn btn-mint" id="micBtn" onclick="startVoiceCommand()">🎤<span class="lbl"> Ses</span></button>
+      <button class="btn btn-lav" onclick="readAllNews()">🔊<span class="lbl"> Oku</span></button>
+      <button class="btn btn-rose" onclick="stopSpeaking()">⏹</button>
+      <button class="btn btn-blue" onclick="openStandingsSheet()">🏆<span class="lbl"> Puan</span></button>
+      <button class="btn btn-alt" onclick="openSettingsSheet()">⚙️</button>
+    </div>
+  </div>
+
+  <!-- 2. PİYASA & HAVA ŞERİDİ -->
+  <div class="ticker-strip" id="tickerStrip"></div>
+
+  <!-- 3. TEK EKRAN: HABER + MAÇ + (ARAŞTIR / ŞEHİR / RADAR) -->
+  <div class="workspace-grid">
+    <!-- HABERLER -->
+    <div class="pane p-news">
+      <div class="pane-head">
+        <span class="pane-title">📰 Canlı Haberler</span>
+        <div class="pane-tools">
+          <span class="pane-status" id="newsStatus"></span>
+          <button class="btn btn-blue sm" onclick="fetchAllNews(false, true)" title="Yenile">↻</button>
+          <button class="btn btn-alt sm" onclick="toggleMax(this)" title="Büyüt">⤢</button>
+        </div>
+      </div>
+      <div class="mini-search">
+        <input type="text" id="newsQuery" class="mini-input" placeholder="Haber ara..." onkeydown="if(event.key==='Enter') fetchAllNews(false, true)" />
+        <button class="btn btn-blue" onclick="fetchAllNews(false, true)">Ara</button>
+      </div>
+      <div class="pane-subbar" id="catStrip"></div>
+      <div class="pane-body" id="newsListContainer"></div>
+    </div>
+
+    <!-- MAÇ MERKEZİ -->
+    <div class="pane p-match">
+      <div class="pane-head">
+        <span class="pane-title">⚽ Canlı Maç Merkezi</span>
+        <div class="pane-tools">
+          <span class="pane-status" id="matchStatus"></span>
+          <button class="btn btn-mint sm" onclick="fetchFootball(false, true)" title="Yenile">↻</button>
+          <button class="btn btn-alt sm" onclick="toggleMax(this)" title="Büyüt">⤢</button>
+        </div>
+      </div>
+      <div class="pane-subbar">
+        <div class="day-nav">
+          <button class="mini-chip" onclick="shiftFootballDay(-1)">‹</button>
+          <span class="day-label" id="dayLabel" onclick="setFootballDay(0)">Bugün</span>
+          <button class="mini-chip" onclick="shiftFootballDay(1)">›</button>
+        </div>
+        <button class="mini-chip" onclick="setFootballDay(-1)">Dün</button>
+        <button class="mini-chip" onclick="setFootballDay(0)">Bugün</button>
+        <button class="mini-chip" onclick="setFootballDay(1)">Yarın</button>
+      </div>
+      <div class="pane-subbar" id="statusStrip"></div>
+      <div class="mini-search">
+        <input type="text" id="teamQuery" class="mini-input" placeholder="Takım / lig ara..." oninput="fb.q=this.value; renderFootball()" />
+      </div>
+      <div class="pane-subbar" id="leagueFilterStrip"></div>
+      <div class="pane-body" id="footballContainer"></div>
+    </div>
+
+    <!-- SAĞ SÜTUN -->
+    <div class="col-right">
+      <div class="pane p-research">
+        <div class="pane-head">
+          <span class="pane-title">🔎 Konu Araştır</span>
+          <div class="pane-tools">
+            <span class="pane-status">Wiki + Web</span>
+            <button class="btn btn-alt sm" onclick="toggleMax(this)" title="Büyüt">⤢</button>
+          </div>
+        </div>
+        <div class="mini-search">
+          <input type="text" id="researchQuery" class="mini-input" placeholder="Konu, kişi, kavram..." onkeydown="if(event.key==='Enter') runResearch()" />
+          <button class="btn btn-blue" onclick="runResearch()">Ara</button>
+        </div>
+        <div class="pane-subbar" id="histStrip"></div>
+        <div class="pane-body" id="researchListContainer"></div>
+      </div>
+
+      <div class="pane p-city">
+        <div class="pane-head">
+          <span class="pane-title">🌤 Şehir & Gündem</span>
+          <div class="pane-tools">
+            <select id="citySelect" class="mini-input" style="width:auto; padding:.1rem .3rem; font-size:.8rem;" onchange="changeCity()"></select>
+            <button class="btn btn-alt sm" onclick="toggleMax(this)" title="Büyüt">⤢</button>
+          </div>
+        </div>
+        <div class="pane-body" id="cityAndSocialBox"></div>
+      </div>
+
+      <div class="pane p-radar">
+        <div class="pane-head">
+          <span class="pane-title">🔔 Radar & Arşiv</span>
+          <div class="pane-tools">
+            <button class="btn btn-mint sm" onclick="promptAddKeyword()">+ Kelime</button>
+            <button class="btn btn-alt sm" onclick="toggleMax(this)" title="Büyüt">⤢</button>
+          </div>
+        </div>
+        <div class="pane-body" id="radarMiniBox"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OKUYUCU -->
+<div class="sheet" id="readerSheet">
+  <div class="sheet-top">
+    <button class="btn btn-alt" onclick="closeSheet('readerSheet')">← Kapat</button>
+    <div style="display:flex; gap:.35rem; flex-wrap:wrap;">
+      <button class="btn btn-lav" onclick="summarizeReaderArticle()">⚡ Özet</button>
+      <button class="btn btn-mint" onclick="saveReaderToArchive()">⭐ Kaydet</button>
+      <button class="btn btn-amber" onclick="exportReaderTxt()">💾 İndir</button>
+      <button class="btn btn-blue" onclick="readCurrentReader()">🔊 Dinle</button>
+      <button class="btn btn-alt" onclick="openReaderLink()">🔗 Aç</button>
+      <button class="btn btn-alt" onclick="shareReader()">📤</button>
+    </div>
+  </div>
+  <div class="sheet-body" id="readerBody"></div>
+</div>
+
+<!-- MAÇ DETAY -->
+<div class="sheet" id="matchSheet">
+  <div class="sheet-top">
+    <button class="btn btn-alt" onclick="closeMatchSheet()">← Maçlar</button>
+    <span style="font-size:1rem; font-weight:800; color:var(--mint);" id="matchSheetHeaderTitle">Maç Detayı</span>
+    <button class="btn btn-blue" onclick="refreshOpenMatchDetail(false)">↻ Güncelle</button>
+  </div>
+  <div id="matchScoreboardBanner" style="background:var(--card); padding:.7rem .9rem; border-bottom:1px solid var(--border);"></div>
+  <div class="sub-tabs" id="matchDetailTabs">
+    <button class="mini-chip active" data-mtab="ozet" onclick="switchMatchSubTab('ozet')">⚽ Olaylar</button>
+    <button class="mini-chip" data-mtab="anlatim" onclick="switchMatchSubTab('anlatim')">🎙️ Anlatım</button>
+    <button class="mini-chip" data-mtab="istatistik" onclick="switchMatchSubTab('istatistik')">📊 İstatistik</button>
+    <button class="mini-chip" data-mtab="kadro" onclick="switchMatchSubTab('kadro')">👕 Kadrolar</button>
+    <button class="mini-chip" data-mtab="bilgi" onclick="switchMatchSubTab('bilgi')">🏟️ Bilgi & H2H</button>
+  </div>
+  <div class="sheet-body" id="matchDetailBody"></div>
+</div>
+
+<!-- PUAN DURUMU -->
+<div class="sheet" id="standingsSheet">
+  <div class="sheet-top">
+    <button class="btn btn-alt" onclick="closeSheet('standingsSheet')">← Kapat</button>
+    <span style="font-size:1rem; font-weight:800; color:var(--primary);">🏆 Lig Puan Durumu</span>
+    <select id="standingsLeagueSelect" class="mini-input" style="width:auto; padding:.3rem .5rem; font-size:.95rem;" onchange="loadStandingsData()"></select>
+  </div>
+  <div class="sheet-body" id="standingsBody"></div>
+</div>
+
+<!-- AYARLAR -->
+<div class="sheet" id="settingsSheet">
+  <div class="sheet-top">
+    <button class="btn btn-alt" onclick="closeSheet('settingsSheet')">← Kapat</button>
+    <span style="font-size:1rem; font-weight:800; color:var(--cyan);">⚙️ Ayarlar & Alarmlar</span>
+    <button class="btn btn-blue" onclick="saveSettings()">✅ Kaydet</button>
+  </div>
+  <div class="sheet-body">
+    <div class="card-box">
+      <button class="btn btn-mint" id="autoToggleBtn" onclick="toggleAutoRefresh()" style="width:100%; justify-content:center; padding:.6rem;">🔄 Otomatik Yenileme: AÇIK</button>
+      <div style="display:flex; gap:.4rem; margin-top:.5rem; flex-wrap:wrap;">
+        <button class="btn btn-alt" id="soundBtn" onclick="toggleSound()">🔈 Alarm Sesi: AÇIK</button>
+        <button class="btn btn-alt" onclick="enableNotifications()">🔔 Tarayıcı Bildirimi İzni</button>
+      </div>
+      <div style="margin-top:.7rem; font-weight:700;">Favori Takımlar (gol / maç uyarısı + maç listesinde vurgu):</div>
+      <input type="text" id="setTeams" class="full-input" placeholder="Fenerbahçe, Galatasaray, Adana Demirspor" />
+      <div style="margin-top:.7rem; font-weight:700;">Dolar Alarm Eşiği (₺):</div>
+      <input type="number" step="0.01" id="setUsdAlarm" class="full-input" />
+      <div style="margin-top:.7rem; font-weight:700;">Gram Altın Alarm Eşiği (₺):</div>
+      <input type="number" step="1" id="setGoldAlarm" class="full-input" />
+      <div style="margin-top:.7rem; font-weight:700;">Ekstra Piyasa Sembolleri (Yahoo): THYAO.IS, ASELS.IS, BTC-USD, ETH-USD, ^GSPC</div>
+      <input type="text" id="setTickers" class="full-input" />
+      <div style="margin-top:.7rem; font-weight:700;">Özel RSS Kaynağı Ekle (URL):</div>
+      <input type="url" id="setCustomRss" class="full-input" placeholder="https://..." />
+      <div id="customRssList" style="margin-top:.5rem;"></div>
+      <div style="margin-top:.9rem;">
+        <button class="btn btn-rose" onclick="clearAllData()">🗑 Kayıtlı Verileri Temizle</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+/* ================= YARDIMCILAR ================= */
+const $ = id => document.getElementById(id);
+const enc = encodeURIComponent;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const norm = s => String(s || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");
+const htmlToText = h => (new DOMParser().parseFromString(String(h || ""), "text/html").body.textContent || "").replace(/\s+/g, " ").trim();
+const https = u => String(u || "").replace(/^http:\/\//i, "https://");
+const hhmm = d => new Date(d).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+function loadJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } }
+function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function ago(ts) {
+  if (!ts) return "";
+  const s = Math.max(0, (Date.now() - ts) / 1000);
+  if (s < 60) return "şimdi";
+  if (s < 3600) return Math.floor(s / 60) + " dk";
+  if (s < 86400) return Math.floor(s / 3600) + " sa";
+  return Math.floor(s / 86400) + " gün";
+}
+async function pool(items, n, fn) {
+  const out = new Array(items.length); let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
+    while (i < items.length) { const k = i++; try { out[k] = await fn(items[k], k); } catch (e) { out[k] = null; } }
+  }));
+  return out;
+}
+
+/* ================= AĞ KATMANI (doğrudan + paralel proxy yarışı) ================= */
+async function fetchT(url, ms = 7000) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r;
+  } finally { clearTimeout(id); }
+}
+const PROXIES = [
+  u => "https://api.allorigins.win/raw?url=" + enc(u),
+  u => "https://api.codetabs.com/v1/proxy?quest=" + enc(u),
+  u => "https://corsproxy.io/?" + enc(u)
+];
+async function getText(url, { direct = false, ms = 7000, validate } = {}) {
+  const ok = t => typeof t === "string" && t.length > 20 && (!validate || validate(t));
+  if (direct) {
+    try { const t = await (await fetchT(url, ms)).text(); if (ok(t)) return t; } catch (e) {}
+  }
+  return Promise.any(PROXIES.map(async p => {
+    const t = await (await fetchT(p(url), ms)).text();
+    if (!ok(t)) throw new Error("bad");
+    return t;
+  }));
+}
+async function getJSON(url, opt = {}) {
+  const t = await getText(url, { direct: true, validate: x => /^\s*[\[{]/.test(x), ...opt });
+  return JSON.parse(t);
+}
+
+/* ================= AYARLAR / DURUM ================= */
+const LS = { cfg: "panelibo_v4_cfg", arch: "panelibo_v4_archive", news: "panelibo_v4_news", read: "panelibo_v5_read", hist: "panelibo_v5_hist" };
+const DEFAULT_CFG = {
+  city: "Adana",
+  keywords: ["Dolar", "Altın", "KPSS", "Fenerbahçe"],
+  favTeams: ["Fenerbahçe", "Galatasaray", "Beşiktaş", "Türkiye"],
+  usdAlarm: 0, goldAlarm: 0,
+  tickers: ["THYAO.IS", "ASELS.IS", "BTC-USD"],
+  customRss: [], sound: true, notify: false,
+  ui: { cat: "Tümü", league: "ALL", status: "all" }
+};
+let config = Object.assign({}, DEFAULT_CFG, loadJSON(LS.cfg, {}));
+config.ui = Object.assign({}, DEFAULT_CFG.ui, config.ui || {});
+config.customRss = (config.customRss || []).map(f => f.u ? f : { n: f.name || "Özel RSS", u: f.url, c: ["Gündem"], h: 1 }).filter(f => f.u);
+function saveCfg() { saveJSON(LS.cfg, config); }
+
+let savedArchive = loadJSON(LS.arch, []);
+let readSet = new Set(loadJSON(LS.read, []));
+let history = loadJSON(LS.hist, []);
+let autoRefresh = true, countdown = 15, tickN = 0;
+let alertsLog = [];
+let currentReaderItem = null;
+let audioCtx = null;
+
+/* ================= BİLDİRİMLER ================= */
+function showToast(msg) {
+  const el = $("toastBox");
+  el.textContent = msg; el.style.display = "block";
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => { el.style.display = "none"; }, 4500);
+}
+function beep() {
+  if (!config.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.value = 880;
+    g.gain.setValueAtTime(.15, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + .5);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + .5);
+  } catch (e) {}
+}
+function pushAlert(cat, msg, loud = true) {
+  alertsLog.unshift({ t: Date.now(), cat, msg });
+  alertsLog = alertsLog.slice(0, 25);
+  showToast(`🔔 ${cat}: ${msg}`);
+  if (loud) {
+    beep();
+    try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {}
+    try { if (config.notify && "Notification" in window && Notification.permission === "granted") new Notification("Panelibo • " + cat, { body: msg }); } catch (e) {}
+  }
+  renderRadarMini();
+}
+function enableNotifications() {
+  if (!("Notification" in window)) { showToast("⚠️ Bu tarayıcı bildirimleri desteklemiyor."); return; }
+  Notification.requestPermission().then(p => {
+    config.notify = p === "granted"; saveCfg();
+    showToast(config.notify ? "✅ Bildirimler açık" : "Bildirim izni verilmedi");
+  });
+}
+function toggleSound() { config.sound = !config.sound; saveCfg(); updateSettingsButtons(); if (config.sound) beep(); }
+function updateSettingsButtons() {
+  $("soundBtn").textContent = config.sound ? "🔈 Alarm Sesi: AÇIK" : "🔇 Alarm Sesi: KAPALI";
+  $("autoToggleBtn").textContent = autoRefresh ? "🔄 Otomatik Yenileme: AÇIK" : "⏸ Otomatik Yenileme: KAPALI";
+}
+
+/* ================= SHEET / PANE ================= */
+function closeSheet(id) { $(id).classList.remove("open"); }
+function openSettingsSheet() { renderCustomRssList(); updateSettingsButtons(); $("settingsSheet").classList.add("open"); }
+function toggleMax(btn) {
+  const pane = btn.closest(".pane");
+  const on = pane.classList.toggle("maxed");
+  btn.textContent = on ? "✕" : "⤢";
+}
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  const open = [...document.querySelectorAll(".sheet.open")];
+  if (open.length) {
+    const top = open[open.length - 1];
+    if (top.id === "matchSheet") closeMatchSheet(); else top.classList.remove("open");
+    return;
+  }
+  document.querySelectorAll(".pane.maxed").forEach(p => { p.classList.remove("maxed"); const b = p.querySelector(".pane-tools .btn-alt"); if (b) b.textContent = "⤢"; });
+});
+
+/* ================= PİYASA ŞERİDİ ================= */
+const mk = {};            // key -> {label, p, prev, fmt, cls}
+let weatherTick = "🌤 --°C";
+const alarmState = {};
+const fmtTL = v => "₺" + v.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtInt = v => Math.round(v).toLocaleString("tr-TR");
+const fmtNum = v => v.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
+
+function renderTicker() {
+  const parts = [`<div class="tick"><span class="c-cyan" style="font-weight:800;">${esc(weatherTick)}</span></div>`];
+  Object.values(mk).forEach(m => {
+    if (m.p == null) return;
+    let ch = "";
+    if (m.prev) {
+      const pct = (m.p - m.prev) / m.prev * 100;
+      ch = `<span class="tc ${pct >= 0 ? "up" : "down"}">${pct >= 0 ? "▲" : "▼"}${Math.abs(pct).toFixed(2)}%</span>`;
+    }
+    parts.push(`<div class="tick"><span class="tl">${esc(m.label)}</span><span class="tv ${m.cls || ""}">${m.fmt(m.p)}</span>${ch}</div>`);
+  });
+  parts.push(`<button class="btn btn-alt sm" onclick="refreshEverything()" title="Hepsini yenile">↻</button>`);
+  $("tickerStrip").innerHTML = parts.join("");
+}
+
+async function yq(sym) {
+  const j = await getJSON(`https://query1.finance.yahoo.com/v8/finance/chart/${enc(sym)}?interval=1d&range=5d`);
+  const r = j?.chart?.result?.[0];
+  const p = r?.meta?.regularMarketPrice;
+  if (!p) throw new Error("no price");
+  const closes = (r?.indicators?.quote?.[0]?.close || []).filter(x => x != null);
+  const prev = closes.length > 1 ? closes[closes.length - 2] : (r.meta.chartPreviousClose || r.meta.previousClose || null);
+  return { p, prev };
+}
+function checkAlarm(key, val, thr, label) {
+  if (!(thr > 0) || !val) return;
+  const above = val >= thr;
+  if (above && alarmState[key] !== true) pushAlert("FİYAT ALARMI", `${label} ₺${thr} eşiğini aştı! (₺${val.toFixed(2)})`);
+  alarmState[key] = above;
+}
+async function fetchMarkets() {
+  const extra = (config.tickers || []).slice(0, 4);
+  const syms = [...new Set(["USDTRY=X", "EURTRY=X", "GC=F", "XU100.IS", ...extra])];
+  const res = await Promise.allSettled(syms.map(async s => [s, await yq(s)]));
+  const d = {};
+  res.forEach(r => { if (r.status === "fulfilled") d[r.value[0]] = r.value[1]; });
+
+  if (!d["USDTRY=X"]) {
+    try {
+      const j = await getJSON("https://open.er-api.com/v6/latest/USD");
+      if (j?.rates?.TRY) {
+        d["USDTRY=X"] = { p: j.rates.TRY, prev: null };
+        if (j.rates.EUR && !d["EURTRY=X"]) d["EURTRY=X"] = { p: j.rates.TRY / j.rates.EUR, prev: null };
+      }
+    } catch (e) {}
+  }
+  const usd = d["USDTRY=X"];
+  if (usd) { mk.USD = { label: "USD", p: usd.p, prev: usd.prev, fmt: fmtTL, cls: "c-mint" }; checkAlarm("usd", usd.p, config.usdAlarm, "Dolar"); }
+  if (d["EURTRY=X"]) mk.EUR = { label: "EUR", p: d["EURTRY=X"].p, prev: d["EURTRY=X"].prev, fmt: fmtTL, cls: "c-blue" };
+  if (d["GC=F"] && usd) {
+    const gram = d["GC=F"].p / 31.1034768 * usd.p;
+    const gPrev = (d["GC=F"].prev && usd.prev) ? d["GC=F"].prev / 31.1034768 * usd.prev : null;
+    mk.GOLD = { label: "Gram Altın", p: gram, prev: gPrev, fmt: v => "₺" + fmtInt(v), cls: "c-amber" };
+    checkAlarm("gold", gram, config.goldAlarm, "Gram Altın");
+  }
+  if (d["XU100.IS"]) mk.BIST = { label: "BIST100", p: d["XU100.IS"].p, prev: d["XU100.IS"].prev, fmt: fmtInt, cls: "c-lav" };
+  extra.forEach(s => { if (d[s]) mk["X_" + s] = { label: s.replace(".IS", ""), p: d[s].p, prev: d[s].prev, fmt: fmtNum, cls: "c-cyan" }; });
+  renderTicker();
+}
+
+/* ================= 1. HABER MOTORU ================= */
+const gnSearch = q => `https://news.google.com/rss/search?q=${enc(q)}&hl=tr&gl=TR&ceid=TR:tr`;
+const gnTopic = t => `https://news.google.com/rss/headlines/section/topic/${t}?hl=tr&gl=TR&ceid=TR:tr`;
+const FEEDS = [
+  { n: "TRT Haber", u: "https://www.trthaber.com/sondakika.rss", c: ["Gündem", "Son Dakika"], h: 1 },
+  { n: "Anadolu Ajansı", u: "https://www.aa.com.tr/tr/rss/default?cat=guncel", c: ["Gündem", "Son Dakika"], h: 1 },
+  { n: "NTV", u: "https://www.ntv.com.tr/son-dakika.rss", c: ["Gündem", "Son Dakika"], h: 1 },
+  { n: "Habertürk", u: "https://www.haberturk.com/rss", c: ["Gündem", "Son Dakika"] },
+  { n: "Hürriyet", u: "https://www.hurriyet.com.tr/rss/anasayfa", c: ["Gündem"] },
+  { n: "Google Gündem", u: gnTopic("NATION"), c: ["Gündem"], h: 1 },
+  { n: "BBC Türkçe", u: "https://feeds.bbci.co.uk/turkce/rss.xml", c: ["Dünya"], h: 1 },
+  { n: "DW Türkçe", u: "https://rss.dw.com/rdf/rss-tur-all", c: ["Dünya"] },
+  { n: "Google Dünya", u: gnTopic("WORLD"), c: ["Dünya"] },
+  { n: "TRT Ekonomi", u: "https://www.trthaber.com/ekonomi_articles.rss", c: ["Ekonomi"], h: 1 },
+  { n: "Bloomberg HT", u: "https://www.bloomberght.com/rss", c: ["Ekonomi"] },
+  { n: "Google Ekonomi", u: gnTopic("BUSINESS"), c: ["Ekonomi"] },
+  { n: "TRT Spor", u: "https://www.trthaber.com/spor_articles.rss", c: ["Spor"], h: 1 },
+  { n: "NTV Spor", u: "https://www.ntvspor.net/rss", c: ["Spor"] },
+  { n: "Fanatik", u: "https://www.fanatik.com.tr/rss/anasayfa", c: ["Spor"] },
+  { n: "Google Spor", u: gnTopic("SPORTS"), c: ["Spor"] },
+  { n: "Webtekno", u: "https://www.webtekno.com/rss.xml", c: ["Teknoloji"], h: 1 },
+  { n: "ShiftDelete", u: "https://shiftdelete.net/feed", c: ["Teknoloji"] },
+  { n: "DonanımHaber", u: "https://www.donanimhaber.com/rss/tum/", c: ["Teknoloji"] },
+  { n: "Google Teknoloji", u: gnTopic("TECHNOLOGY"), c: ["Teknoloji"] },
+  { n: "Google Bilim", u: gnTopic("SCIENCE"), c: ["Bilim"] },
+  { n: "Google Sağlık", u: gnTopic("HEALTH"), c: ["Sağlık"] },
+  { n: "Google Magazin", u: gnTopic("ENTERTAINMENT"), c: ["Magazin"] }
+];
+const CATEGORIES = ["Tümü", "Son Dakika", "Gündem", "Ekonomi", "Spor", "Dünya", "Teknoloji", "Bilim", "Sağlık", "Magazin", "Yerel"];
+const CITIES = {
+  "Adana": [37.00, 35.32], "Ankara": [39.93, 32.86], "İstanbul": [41.01, 28.98], "İzmir": [38.42, 27.14],
+  "Bursa": [40.18, 29.06], "Antalya": [36.89, 30.71], "Konya": [37.87, 32.48], "Gaziantep": [37.07, 37.38],
+  "Mersin": [36.81, 34.64], "Kayseri": [38.72, 35.49], "Hatay": [36.20, 36.16], "Osmaniye": [37.07, 36.25],
+  "Trabzon": [41.00, 39.72], "Samsun": [41.29, 36.33], "Diyarbakır": [37.91, 40.24], "Eskişehir": [39.77, 30.52]
+};
+
+let allNews = loadJSON(LS.news, []);
+let newsIndex = {};
+let newsLoading = false, newsLoadedOnce = false;
+const seenKeys = new Set();
+const feedCache = {};
+let activeCat = CATEGORIES.includes(config.ui.cat) ? config.ui.cat : "Tümü";
+
+function parseFeed(xmlStr, f) {
+  const doc = new DOMParser().parseFromString(xmlStr, "text/xml");
+  if (doc.querySelector("parsererror")) throw new Error("xml");
+  const isG = /news\.google\.com/.test(f.u);
+  const g = (el, tag) => { const n = el.getElementsByTagName(tag)[0]; return n ? n.textContent : ""; };
+  return [...doc.querySelectorAll("item, entry")].map(el => {
+    let title = htmlToText(g(el, "title"));
+    let src = f.n;
+    if (isG) { const i = title.lastIndexOf(" - "); if (i > 10) { src = title.slice(i + 3); title = title.slice(0, i); } }
+    const rawDesc = g(el, "content:encoded") || g(el, "description") || g(el, "summary") || g(el, "content");
+    const summary = isG ? "" : htmlToText(rawDesc);
+    const lk = el.getElementsByTagName("link")[0];
+    const link = ((lk && (lk.getAttribute("href") || lk.textContent)) || g(el, "guid")).trim();
+    let img = "";
+    const en = el.getElementsByTagName("enclosure")[0];
+    if (en && /image/.test(en.getAttribute("type") || "image")) img = en.getAttribute("url") || "";
+    const mc = el.getElementsByTagName("media:content")[0] || el.getElementsByTagName("media:thumbnail")[0];
+    if (!img && mc) img = mc.getAttribute("url") || "";
+    if (!img) { const m = /<img[^>]+src=["']([^"']+)/i.exec(rawDesc); if (m) img = m[1]; }
+    const ts = Date.parse(g(el, "pubDate") || g(el, "published") || g(el, "updated") || g(el, "dc:date")) || 0;
+    return { title, source: src, cat: f.c[0], ts, summary, fullText: summary, link, img: https(img) };
+  }).filter(x => x.title.length > 4);
+}
+
+async function loadFeed(f, force) {
+  const c = feedCache[f.u];
+  if (c && !force && Date.now() - c.t < 45000) return c;
+  let items = [];
+  try {
+    const xml = await getText(f.u, { ms: 8000, validate: t => /<(rss|feed|rdf:RDF|channel)/i.test(t) });
+    items = parseFeed(xml, f);
+  } catch (e) {}
+  if (!items.length) {
+    try {
+      const j = await getJSON("https://api.rss2json.com/v1/api.json?rss_url=" + enc(f.u), { direct: true, ms: 7000 });
+      if (j.status === "ok" && j.items?.length) {
+        items = j.items.map(it => ({
+          title: htmlToText(it.title), source: f.n, cat: f.c[0], ts: Date.parse((it.pubDate || "").replace(" ", "T") + "Z") || 0,
+          summary: htmlToText(it.description || it.content), fullText: htmlToText(it.description || it.content),
+          link: it.link || "", img: https(it.thumbnail || it.enclosure?.link || "")
+        }));
+      }
+    } catch (e) {}
+  }
+  if (!items.length && c?.items?.length) return { t: Date.now(), items: c.items, ok: false };
+  return (feedCache[f.u] = { t: Date.now(), items, ok: items.length > 0 });
+}
+
+const newsKey = t => norm(t).replace(/[^a-z0-9]+/g, "").slice(0, 60);
+const newsId = t => "n" + newsKey(t);
+
+async function fetchAllNews(silent, force) {
+  if (newsLoading) return;
+  newsLoading = true;
+  const q = $("newsQuery").value.trim();
+  const box = $("newsListContainer");
+  if (!silent && !allNews.length) box.innerHTML = `<div class="empty">🌐 Haber kaynakları taranıyor...</div>`;
+
+  let feeds;
+  if (q) feeds = [{ n: "Google Haberler", u: gnSearch(q), c: ["Arama"] }];
+  else if (activeCat === "Yerel") feeds = [{ n: config.city + " Haber", u: gnSearch(config.city), c: ["Yerel"] }, { n: config.city + " Son Dakika", u: gnSearch(config.city + " son dakika"), c: ["Yerel"] }];
+  else if (activeCat === "Tümü") feeds = [...FEEDS.filter(f => f.h), ...config.customRss];
+  else feeds = [...FEEDS, ...config.customRss].filter(f => f.c.includes(activeCat));
+
+  const results = await pool(feeds, 5, f => loadFeed(f, force));
+  const dedup = new Set(); let merged = [];
+  let okCount = 0;
+  results.forEach(r => {
+    if (!r) return;
+    if (r.ok) okCount++;
+    (r.items || []).forEach(it => {
+      const key = newsKey(it.title);
+      if (!key || dedup.has(key)) return;
+      dedup.add(key);
+      it.id = "n" + key;
+      merged.push(it);
+    });
+  });
+  merged.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  merged = merged.slice(0, 90);
+
+  $("newsStatus").textContent = `${okCount}/${feeds.length} kaynak • ${hhmm(Date.now())}`;
+
+  if (merged.length) {
+    merged.forEach(it => {
+      if (!seenKeys.has(it.id)) {
+        seenKeys.add(it.id);
+        if (newsLoadedOnce && silent && !q && it.ts && Date.now() - it.ts < 3600e3) {
+          const kw = (config.keywords || []).find(k => k && norm(it.title).includes(norm(k)));
+          if (kw) pushAlert(`KELİME (${kw.toUpperCase()})`, `[${it.source}] ${it.title}`);
+        }
+      }
+    });
+    newsLoadedOnce = true;
+    allNews = merged;
+    if (activeCat === "Tümü" && !q) saveJSON(LS.news, merged.slice(0, 50).map(({ fullText, ...r }) => r));
+    renderNewsCards(merged);
+  } else if (!allNews.length) {
+    box.innerHTML = `<div class="empty">Haber kaynaklarına şu an ulaşılamadı (ağ veya proxy sorunu). Birkaç saniye sonra ↻ ile tekrar deneyin.</div>`;
+  } else if (!silent) {
+    showToast("⚠️ Haber kaynaklarına ulaşılamadı, önbellek gösteriliyor.");
+  }
+  newsLoading = false;
+}
+
+function renderNewsCards(items) {
+  const listEl = $("newsListContainer");
+  newsIndex = {};
+  if (!items.length) { listEl.innerHTML = `<div class="empty">Sonuç yok.</div>`; return; }
+  const top = listEl.scrollTop;
+  listEl.innerHTML = items.slice(0, 80).map(it => {
+    newsIndex[it.id] = it;
+    const isNew = it.ts && Date.now() - it.ts < 20 * 60e3;
+    const kw = (config.keywords || []).some(k => k && norm(it.title).includes(norm(k)));
+    return `<div class="item-row${readSet.has(it.id) ? " read" : ""}${kw ? " kw" : ""}" data-id="${esc(it.id)}">
+      <div class="ir-main">
+        <div class="item-meta"><span>${isNew ? '<span class="new-badge">YENİ</span>' : ""}${esc(it.source)}</span><span class="t">${esc(ago(it.ts))}</span></div>
+        <div class="item-title">${esc(it.title)}</div>
+        ${it.summary ? `<div class="item-desc">${esc(it.summary)}</div>` : ""}
+      </div>
+      ${it.img ? `<img class="thumb" loading="lazy" referrerpolicy="no-referrer" src="${esc(it.img)}" onerror="this.remove()">` : ""}
+    </div>`;
+  }).join("");
+  listEl.scrollTop = top;
+}
+$("newsListContainer").addEventListener("click", e => {
+  const row = e.target.closest(".item-row[data-id]");
+  if (row && newsIndex[row.dataset.id]) openReader(newsIndex[row.dataset.id]);
+});
+
+/* ================= 2. FUTBOL / MAÇ MERKEZİ ================= */
+const LEAGUES = [
+  ["Tümü", "ALL"], ["Süper Lig", "tur.1"], ["1. Lig", "tur.2"],
+  ["Şampiyonlar Ligi", "uefa.champions"], ["Avrupa Ligi", "uefa.europa"], ["Konferans Ligi", "uefa.europa.conf"],
+  ["Premier Lig", "eng.1"], ["Championship", "eng.2"], ["FA Cup", "eng.fa"], ["Lig Kupası", "eng.league_cup"],
+  ["La Liga", "esp.1"], ["Kral Kupası", "esp.copa_del_rey"], ["Serie A", "ita.1"], ["İtalya Kupası", "ita.coppa_italia"],
+  ["Bundesliga", "ger.1"], ["Almanya Kupası", "ger.dfb_pokal"], ["Ligue 1", "fra.1"],
+  ["Hollanda", "ned.1"], ["Portekiz", "por.1"], ["Belçika", "bel.1"], ["İskoçya", "sco.1"],
+  ["Suudi Ligi", "sau.1"], ["MLS", "usa.1"], ["Brezilya", "bra.1"], ["Arjantin", "arg.1"],
+  ["Dünya Kupası Elemeleri", "fifa.worldq.uefa"], ["Hazırlık Maçları", "fifa.friendly"]
+];
+const REAL_LEAGUES = LEAGUES.filter(l => l[1] !== "ALL");
+const LEAGUE_ORDER = Object.fromEntries(REAL_LEAGUES.map((l, i) => [l[1], i]));
+const leagueFail = {};
+
+const fb = { offset: 0, status: config.ui.status || "all", league: config.ui.league || "ALL", q: "", byLeague: {}, dateStr: "", loading: false, loadedAt: 0 };
+const lastScores = {}, lastStates = {};
+let matchIndex = {};
+let renderQueued = false;
+
+function dayInfo(offset) {
+  const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + offset);
+  const pad = n => String(n).padStart(2, "0");
+  const str = x => `${x.getFullYear()}${pad(x.getMonth() + 1)}${pad(x.getDate())}`;
+  const prev = new Date(d); prev.setDate(prev.getDate() - 1);
+  const next = new Date(d); next.setDate(next.getDate() + 1);
+  const end = new Date(d); end.setDate(end.getDate() + 1);
+  return { date: d, start: d.getTime(), end: end.getTime(), str: str(d), range: `${str(prev)}-${str(next)}` };
+}
+function dayLabelText(offset) {
+  const d = dayInfo(offset).date;
+  const base = d.toLocaleDateString("tr-TR", { day: "2-digit", month: "short", weekday: "short" });
+  return offset === 0 ? "Bugün • " + base : offset === -1 ? "Dün • " + base : offset === 1 ? "Yarın • " + base : base;
+}
+function setFootballDay(o) { fb.offset = o; fb.byLeague = {}; renderFootball(); fetchFootball(false, true); }
+function shiftFootballDay(delta) { setFootballDay(fb.offset + delta); }
+function setStatusFilter(s) { fb.status = s; config.ui.status = s; saveCfg(); renderFootball(); }
+function setLeagueFilter(s) { fb.league = s; config.ui.league = s; saveCfg(); renderFootball(); }
+
+function isFavTeam(...names) {
+  const hay = norm(names.join(" | "));
+  return (config.favTeams || []).some(t => t && hay.includes(norm(t)));
+}
+function trDetail(d) {
+  const m = { "FT": "MS", "HT": "Devre Arası", "Postponed": "Ertelendi", "Canceled": "İptal", "Cancelled": "İptal", "Delayed": "Gecikmeli", "Abandoned": "Yarıda Kaldı", "AET": "Uzatma MS", "FT-Pens": "Penaltılar MS", "Suspended": "Durduruldu", "Full Time": "MS", "Halftime": "Devre Arası", "Final": "MS" };
+  return m[d] ?? d ?? "";
+}
+function mapEvent(ev, slug, leagueName) {
+  const comp = ev.competitions?.[0] || {};
+  const cs = comp.competitors || [];
+  const home = cs.find(c => c.homeAway === "home") || cs[0] || {};
+  const away = cs.find(c => c.homeAway === "away") || cs[1] || {};
+  const stype = ev.status?.type || {};
+  let state = stype.state || "pre";
+  const special = /POSTPONED|CANCEL|SUSPENDED|ABANDON|DELAYED/i.test(stype.name || "");
+  if (special) state = "pre";
+  const details = comp.details || [];
+  const miniEvents = details.filter(d => d.scoringPlay || d.yellowCard || d.redCard).slice(-3).map(d => {
+    const clock = d.clock?.displayValue || "";
+    const who = d.athletesInvolved?.[0]?.shortName || d.athletesInvolved?.[0]?.displayName || "";
+    return `${d.redCard ? "🟥" : d.yellowCard ? "🟨" : "⚽"}${clock} ${who}`;
+  });
+  const hName = home.team?.shortDisplayName || home.team?.name || "Ev";
+  const aName = away.team?.shortDisplayName || away.team?.name || "Dep";
+  const hFull = home.team?.displayName || hName, aFull = away.team?.displayName || aName;
+  return {
+    id: String(ev.id), leagueName, leagueSlug: slug, date: ev.date, state, special,
+    detail: special ? trDetail(stype.description || stype.shortDetail) : (state === "in" ? (stype.shortDetail || "") : trDetail(stype.shortDetail)),
+    hName, aName, hFullName: hFull, aFullName: aFull,
+    hLogo: https(home.team?.logo || ""), aLogo: https(away.team?.logo || ""),
+    hScore: home.score ?? "0", aScore: away.score ?? "0",
+    miniEvents,
+    venue: comp.venue?.fullName || "",
+    broadcast: (comp.broadcasts || []).flatMap(b => b.names || []).join(", "),
+    fav: isFavTeam(hFull, aFull, hName, aName)
+  };
+}
+function detectChanges(m, isToday) {
+  const score = `${m.hScore}-${m.aScore}`;
+  const prevScore = lastScores[m.id], prevState = lastStates[m.id];
+  if (isToday && prevScore !== undefined) {
+    if (m.state === "in" && prevScore !== score) {
+      pushAlert((m.fav ? "⭐ " : "") + "CANLI GOL", `${m.hName} ${m.hScore}-${m.aScore} ${m.aName} (${m.detail})`, m.fav || true);
+    }
+    if (m.fav && prevState === "pre" && m.state === "in") pushAlert("MAÇ BAŞLADI", `${m.hName} - ${m.aName}`);
+    if (m.fav && prevState === "in" && m.state === "post") pushAlert("MAÇ BİTTİ", `${m.hName} ${m.hScore}-${m.aScore} ${m.aName}`);
+  }
+  lastScores[m.id] = score; lastStates[m.id] = m.state;
+}
+function needsLiveRefresh(slug) {
+  const now = Date.now();
+  return (fb.byLeague[slug] || []).some(m => m.state === "in" || (m.state === "pre" && !m.special && new Date(m.date).getTime() <= now + 10 * 60e3));
+}
+function queueRender() {
+  if (renderQueued) return; renderQueued = true;
+  requestAnimationFrame(() => { renderQueued = false; renderFootball(); });
+}
+async function fetchFootball(silent, full = true) {
+  if (fb.loading) return;
+  fb.loading = true;
+  const info = dayInfo(fb.offset);
+  const isToday = fb.offset === 0;
+  if (info.str !== fb.dateStr) { fb.byLeague = {}; fb.dateStr = info.str; full = true; }
+  let targets = REAL_LEAGUES.filter(([, s]) => (leagueFail[s] || 0) < 3);
+  if (!full) targets = targets.filter(([, s]) => needsLiveRefresh(s));
+  if (!targets.length) { fb.loading = false; return; }
+
+  if (!silent && !Object.keys(fb.byLeague).length) $("footballContainer").innerHTML = `<div class="empty">⚽ Tüm liglerin maçları çekiliyor...</div>`;
+  let done = 0;
+  $("matchStatus").textContent = full ? "yükleniyor…" : "";
+
+  await pool(targets, 7, async ([name, slug]) => {
+    try {
+      const data = await getJSON(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${info.range}&limit=300`, { ms: 8000 });
+      const list = (data.events || [])
+        .filter(ev => { const t = new Date(ev.date).getTime(); return t >= info.start && t < info.end; })
+        .map(ev => mapEvent(ev, slug, name));
+      list.forEach(m => detectChanges(m, isToday));
+      fb.byLeague[slug] = list;
+      leagueFail[slug] = 0;
+    } catch (e) {
+      leagueFail[slug] = (leagueFail[slug] || 0) + 1;
+    }
+    done++;
+    if (full) $("matchStatus").textContent = `${done}/${targets.length}`;
+    queueRender();
+  });
+  fb.loading = false;
+  fb.loadedAt = Date.now();
+  $("matchStatus").textContent = hhmm(fb.loadedAt);
+  renderFootball();
+}
+
+function renderFootball() {
+  $("dayLabel").textContent = dayLabelText(fb.offset);
+  const all = Object.values(fb.byLeague).flat();
+  const liveN = all.filter(m => m.state === "in").length;
+  const favN = all.filter(m => m.fav).length;
+
+  // durum filtreleri
+  const sts = [["all", "Hepsi", all.length], ["live", "🔴 Canlı", liveN], ["fav", "⭐ Favori", favN], ["pre", "⏳ Yaklaşan", all.filter(m => m.state === "pre").length], ["post", "✅ Biten", all.filter(m => m.state === "post").length]];
+  $("statusStrip").innerHTML = sts.map(([k, l, n]) => `<button class="mini-chip${fb.status === k ? " active" : ""}" onclick="setStatusFilter('${k}')">${l}<span class="n">${n}</span></button>`).join("");
+
+  // lig filtreleri (sadece maçı olanlar)
+  const counts = {}; all.forEach(m => { counts[m.leagueSlug] = (counts[m.leagueSlug] || 0) + 1; });
+  const chips = [`<button class="mini-chip${fb.league === "ALL" ? " active" : ""}" onclick="setLeagueFilter('ALL')">Tümü</button>`];
+  REAL_LEAGUES.forEach(([n, s]) => { if (counts[s] || fb.league === s) chips.push(`<button class="mini-chip${fb.league === s ? " active" : ""}" onclick="setLeagueFilter('${s}')">${esc(n)}<span class="n">${counts[s] || 0}</span></button>`); });
+  $("leagueFilterStrip").innerHTML = chips.join("");
+
+  let list = all;
+  if (fb.league !== "ALL") list = list.filter(m => m.leagueSlug === fb.league);
+  if (fb.status === "live") list = list.filter(m => m.state === "in");
+  else if (fb.status === "fav") list = list.filter(m => m.fav);
+  else if (fb.status === "pre") list = list.filter(m => m.state === "pre");
+  else if (fb.status === "post") list = list.filter(m => m.state === "post");
+  if (fb.q.trim()) { const q = norm(fb.q); list = list.filter(m => norm(`${m.hFullName} ${m.aFullName} ${m.hName} ${m.aName} ${m.leagueName}`).includes(q)); }
+
+  const box = $("footballContainer");
+  if (!list.length) {
+    box.innerHTML = fb.loading ? `<div class="empty">⚽ Maçlar yükleniyor...</div>` : `<div class="empty">Bu filtrede maç bulunamadı. ‹ › ile gün değiştirebilir veya filtreleri değiştirebilirsiniz.</div>`;
+    return;
+  }
+  const groups = {};
+  list.forEach(m => (groups[m.leagueSlug] = groups[m.leagueSlug] || []).push(m));
+  const slugs = Object.keys(groups).sort((a, b) => {
+    const la = groups[a].some(m => m.state === "in") ? 0 : 1, lb = groups[b].some(m => m.state === "in") ? 0 : 1;
+    const fa = groups[a].some(m => m.fav) ? 0 : 1, fb_ = groups[b].some(m => m.fav) ? 0 : 1;
+    return la - lb || fa - fb_ || (LEAGUE_ORDER[a] ?? 99) - (LEAGUE_ORDER[b] ?? 99);
+  });
+  const stOrder = { in: 0, pre: 1, post: 2 };
+  const top = box.scrollTop;
+  matchIndex = {};
+  box.innerHTML = slugs.map(slug => {
+    const ms = groups[slug].sort((a, b) => (stOrder[a.state] - stOrder[b.state]) || (new Date(a.date) - new Date(b.date)));
+    return `<div class="lg-head">${esc(ms[0].leagueName)}<span>${ms.length} maç</span></div>` + ms.map(m => {
+      matchIndex[m.leagueSlug + "|" + m.id] = m;
+      const isLive = m.state === "in", isPost = m.state === "post";
+      let badge = `<span class="b-pre">${hhmm(m.date)}</span>`, score = "vs";
+      if (m.special) { badge = `<span class="b-spec">${esc(m.detail || "Ertelendi")}</span>`; score = "–"; }
+      else if (isLive) { badge = `<span class="b-live">● ${esc(m.detail)}</span>`; score = `${m.hScore}-${m.aScore}`; }
+      else if (isPost) { badge = `<span class="b-post">MS</span>`; score = `${m.hScore}-${m.aScore}`; }
+      return `<div class="m-card${isLive ? " live" : ""}${m.fav ? " fav" : ""}" data-k="${esc(m.leagueSlug + "|" + m.id)}">
+        <div class="m-top"><span style="color:var(--text-muted);">${m.fav ? "⭐ " : ""}${esc(m.venue || "")}</span>${badge}</div>
+        <div class="m-teams">
+          <div class="m-team">${m.hLogo ? `<img src="${esc(m.hLogo)}" class="m-logo" loading="lazy" onerror="this.remove()">` : ""}<span>${esc(m.hName)}</span></div>
+          <div class="m-score ${isLive ? "live" : ""}">${esc(score)}</div>
+          <div class="m-team away"><span>${esc(m.aName)}</span>${m.aLogo ? `<img src="${esc(m.aLogo)}" class="m-logo" loading="lazy" onerror="this.remove()">` : ""}</div>
+        </div>
+        ${m.miniEvents.length ? `<div class="m-events">${esc(m.miniEvents.join(" • "))}</div>` : ""}
+      </div>`;
+    }).join("");
+  }).join("");
+  box.scrollTop = top;
+}
+$("footballContainer").addEventListener("click", e => {
+  const c = e.target.closest(".m-card[data-k]");
+  if (c && matchIndex[c.dataset.k]) openMatchDetail(matchIndex[c.dataset.k]);
+});
+
+/* ---------- MAÇ DETAYI ---------- */
+let activeMatch = null, activeSummary = null, activeMatchTab = "ozet";
+
+async function openMatchDetail(m) {
+  activeMatch = { id: m.id, slug: m.leagueSlug, m };
+  activeSummary = null; activeMatchTab = "ozet";
+  document.querySelectorAll("#matchDetailTabs .mini-chip").forEach(b => b.classList.toggle("active", b.dataset.mtab === "ozet"));
+  $("matchSheet").classList.add("open");
+  $("matchSheetHeaderTitle").textContent = m.leagueName;
+  renderMatchBanner(m);
+  $("matchDetailBody").innerHTML = `<div class="card-box" style="color:var(--amber);">⏳ Olaylar, istatistikler ve kadrolar yükleniyor...</div>`;
+  await refreshOpenMatchDetail(false);
+}
+function closeMatchSheet() { $("matchSheet").classList.remove("open"); activeMatch = null; }
+function renderMatchBanner(m) {
+  const isLive = m.state === "in";
+  const when = new Date(m.date).toLocaleString("tr-TR", { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  const scoreTxt = (m.state === "pre" || m.special) ? "vs" : `${m.hScore} - ${m.aScore}`;
+  const status = m.special ? `⚠️ ${m.detail}` : isLive ? `🔴 CANLI (${m.detail})` : m.state === "post" ? `MAÇ SONU • ${when}` : `🕒 ${when}`;
+  $("matchScoreboardBanner").innerHTML = `
+    <div style="text-align:center; font-size:.95rem; font-weight:800; color:${isLive ? "var(--rose)" : "var(--cyan)"}; margin-bottom:.4rem;">${esc(status)}</div>
+    <div style="display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:.6rem;">
+      <div style="display:flex; flex-direction:column; align-items:center; text-align:center; gap:.25rem;">
+        ${m.hLogo ? `<img src="${esc(m.hLogo)}" style="width:2.6rem; height:2.6rem; object-fit:contain;">` : ""}
+        <div style="font-size:1.05rem; font-weight:800;">${esc(m.hFullName || m.hName)}</div>
+      </div>
+      <div class="m-score ${isLive ? "live" : ""}" style="font-size:1.6rem; padding:.3rem .9rem;">${esc(scoreTxt)}</div>
+      <div style="display:flex; flex-direction:column; align-items:center; text-align:center; gap:.25rem;">
+        ${m.aLogo ? `<img src="${esc(m.aLogo)}" style="width:2.6rem; height:2.6rem; object-fit:contain;">` : ""}
+        <div style="font-size:1.05rem; font-weight:800;">${esc(m.aFullName || m.aName)}</div>
+      </div>
+    </div>`;
+}
+async function refreshOpenMatchDetail(silent) {
+  if (!activeMatch) return;
+  const { id, slug, m } = activeMatch;
+  try {
+    const data = await getJSON(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/summary?event=${id}`, { ms: 9000 });
+    if (!activeMatch || activeMatch.id !== id) return;
+    activeSummary = data;
+    const comp = data.header?.competitions?.[0];
+    if (comp) {
+      const h = comp.competitors?.find(c => c.homeAway === "home"), a = comp.competitors?.find(c => c.homeAway === "away");
+      if (h && a) {
+        m.hScore = h.score ?? m.hScore; m.aScore = a.score ?? m.aScore;
+        m.state = comp.status?.type?.state || m.state;
+        if (m.state === "in") m.detail = comp.status?.type?.shortDetail || m.detail; else m.detail = trDetail(comp.status?.type?.shortDetail) || m.detail;
+        renderMatchBanner(m);
+      }
+    }
+    renderActiveMatchSubTab();
+  } catch (e) {
+    if (!silent) $("matchDetailBody").innerHTML = `<div class="card-box" style="color:var(--rose);">Bu maç için detaylı veri alınamadı veya henüz yayınlanmadı. ↻ ile tekrar deneyebilirsiniz.</div>`;
+  }
+}
+function switchMatchSubTab(tab) {
+  activeMatchTab = tab;
+  document.querySelectorAll("#matchDetailTabs .mini-chip").forEach(b => b.classList.toggle("active", b.dataset.mtab === tab));
+  renderActiveMatchSubTab();
+}
+function trEvent(t) {
+  t = (t || "").toLowerCase();
+  if (t.includes("own goal")) return ["⚽", "Kendi Kalesine Gol"];
+  if (t.includes("penalty") && (t.includes("miss") || t.includes("saved"))) return ["❌", "Penaltı Kaçtı"];
+  if (t.includes("penalty")) return ["⚽", "Penaltı Golü"];
+  if (t.includes("goal")) return ["⚽", "Gol"];
+  if (t.includes("second yellow")) return ["🟨🟥", "İkinci Sarı → Kırmızı"];
+  if (t.includes("yellow")) return ["🟨", "Sarı Kart"];
+  if (t.includes("red")) return ["🟥", "Kırmızı Kart"];
+  if (t.includes("substitution")) return ["🔄", "Oyuncu Değişikliği"];
+  if (t.includes("halftime") || t.includes("half time")) return ["⏸", "Devre Arası"];
+  if (t.includes("kickoff") || t.includes("kick off") || t.includes("start")) return ["▶️", "Başladı"];
+  if (t.includes("end")) return ["🏁", "Bitti"];
+  if (t.includes("var")) return ["📺", "VAR"];
+  if (t.includes("offside")) return ["🚩", "Ofsayt"];
+  return ["📌", t ? t.replace(/\b\w/g, c => c.toUpperCase()) : "Olay"];
+}
+const side = (arr, s) => (arr || []).find(x => x.homeAway === s) || (arr || [])[s === "home" ? 0 : 1];
+
+function renderActiveMatchSubTab() {
+  const body = $("matchDetailBody");
+  const data = activeSummary, basic = activeMatch?.m;
+  if (!data || !basic) return;
+  const hdrComp = data.header?.competitions?.[0]?.competitors || [];
+  const homeId = String(side(hdrComp, "home")?.team?.id || ""), awayId = String(side(hdrComp, "away")?.team?.id || "");
+
+  if (activeMatchTab === "ozet") {
+    const events = (data.keyEvents || []).filter(ev => ev.type?.text || ev.text);
+    if (!events.length) { body.innerHTML = `<div class="card-box" style="color:var(--text-sub);">Henüz gol, kart veya oyuncu değişikliği kaydı yok.</div>`; return; }
+    body.innerHTML = `<div class="card-box"><div style="font-weight:800; color:var(--cyan); margin-bottom:.4rem;">⏱️ Maç Olayları</div>` + events.map(ev => {
+      const [icon, label] = trEvent(ev.scoringPlay && !/goal|penalty/i.test(ev.type?.text || "") ? "goal" : ev.type?.text);
+      const who = (ev.participants || []).map(p => p.athlete?.displayName).filter(Boolean).join(" ➜ ");
+      const isAway = ev.team?.id && String(ev.team.id) === awayId;
+      return `<div class="tl-item${isAway ? " away-side" : ""}">
+        <span class="tl-min">${esc(ev.clock?.displayValue || "-")}</span><span style="font-size:1.2rem;">${icon}</span>
+        <div style="flex:1;"><div style="font-weight:700; color:#f8fafc;">${esc(label)}${who ? " — " + esc(who) : ""}</div>
+        ${ev.text ? `<div style="font-size:.85rem; color:var(--text-sub);">${esc(ev.text)}</div>` : ""}
+        ${ev.team?.displayName ? `<div style="font-size:.8rem; color:var(--text-muted);">${esc(ev.team.displayName)}</div>` : ""}</div></div>`;
+    }).join("") + `</div>`;
+  } else if (activeMatchTab === "anlatim") {
+    const com = data.commentary || [];
+    if (!com.length) { body.innerHTML = `<div class="card-box" style="color:var(--text-sub);">Bu maç için dakika dakika anlatım yayınlanmamış.</div>`; return; }
+    body.innerHTML = `<div class="card-box"><div style="font-weight:800; color:var(--cyan); margin-bottom:.4rem;">🎙️ Canlı Anlatım (İngilizce kaynak)</div>` +
+      [...com].reverse().slice(0, 120).map(c => `<div class="tl-item"><span class="tl-min">${esc(c.time?.displayValue || "")}</span><div style="flex:1; font-size:.97rem;">${esc(c.text || "")}</div></div>`).join("") + `</div>`;
+  } else if (activeMatchTab === "istatistik") {
+    const teams = data.boxscore?.teams || [];
+    const hT = side(teams, "home"), aT = side(teams, "away");
+    if (!hT || !aT || !(hT.statistics || []).length) { body.innerHTML = `<div class="card-box" style="color:var(--text-sub);">Topla oynama, şut ve korner istatistikleri maç başlayınca görünür.</div>`; return; }
+    const labels = { possessionPct: "Topla Oynama (%)", totalShots: "Toplam Şut", shotsOnTarget: "İsabetli Şut", blockedShots: "Engellenen Şut", wonCorners: "Korner", foulsCommitted: "Faul", offsides: "Ofsayt", yellowCards: "Sarı Kart", redCards: "Kırmızı Kart", totalPasses: "Toplam Pas", accuratePasses: "İsabetli Pas", passPct: "Pas İsabeti", saves: "Kaleci Kurtarışı", totalTackles: "Top Çalma", effectiveTackles: "Başarılı Müdahale", interceptions: "Pas Arası", totalClearance: "Uzaklaştırma", crosses: "Orta", accurateCrosses: "İsabetli Orta", longBalls: "Uzun Top" };
+    const order = Object.keys(labels);
+    const hs = [...(hT.statistics || [])].sort((a, b) => (order.indexOf(a.name) < 0 ? 99 : order.indexOf(a.name)) - (order.indexOf(b.name) < 0 ? 99 : order.indexOf(b.name)));
+    body.innerHTML = `<div class="card-box"><div style="font-weight:800; color:var(--cyan); margin-bottom:.6rem;">📊 Maç İstatistikleri</div>` + hs.filter(s => s.displayValue !== undefined).map(s => {
+      const ao = (aT.statistics || []).find(x => x.name === s.name) || { displayValue: "0" };
+      const hv = parseFloat(String(s.displayValue).replace("%", "")) || 0, av = parseFloat(String(ao.displayValue).replace("%", "")) || 0;
+      const tot = hv + av || 1, hp = Math.round(hv / tot * 100);
+      return `<div class="stat-row"><div class="stat-labels"><span style="color:var(--primary);">${esc(s.displayValue)}</span><span style="color:var(--text-sub);">${esc(labels[s.name] || s.label || s.name)}</span><span style="color:var(--mint);">${esc(ao.displayValue)}</span></div>
+        <div class="stat-bar-bg"><div class="stat-bar-home" style="width:${hp}%;"></div><div class="stat-bar-away" style="width:${100 - hp}%;"></div></div></div>`;
+    }).join("") + `</div>`;
+  } else if (activeMatchTab === "kadro") {
+    const rosters = data.rosters || [];
+    const hR = side(rosters, "home"), aR = side(rosters, "away");
+    if (!hR || !aR || !(hR.roster || []).length) { body.innerHTML = `<div class="card-box" style="color:var(--text-sub);">İlk 11 ve yedekler maçtan yaklaşık 1 saat önce açıklanır.</div>`; return; }
+    const col = r => {
+      const pl = r.roster || [];
+      const row = p => `<div class="player-row"><span>${p.subbedIn ? "🔼 " : ""}${p.subbedOut ? "🔽 " : ""}${esc(p.athlete?.displayName || "")} <span style="color:var(--text-muted); font-size:.8rem;">${esc(p.position?.abbreviation || "")}</span></span><span style="color:var(--text-muted);">#${esc(p.jersey || "-")}</span></div>`;
+      return `<div><div style="font-weight:800; color:var(--primary);">${esc(r.team?.displayName || "")}</div>
+        <div style="font-size:.85rem; color:var(--amber); margin-bottom:.3rem;">Diziliş: ${esc(r.formation || "-")}</div>
+        <div style="font-size:.8rem; font-weight:800; color:var(--mint);">İLK 11</div>${pl.filter(p => p.starter).map(row).join("")}
+        <div style="font-size:.8rem; font-weight:800; color:var(--text-sub); margin-top:.4rem;">YEDEKLER</div>${pl.filter(p => !p.starter).map(row).join("")}</div>`;
+    };
+    body.innerHTML = `<div class="card-box"><div class="lineup-grid">${col(hR)}${col(aR)}</div></div>`;
+  } else if (activeMatchTab === "bilgi") {
+    const gi = data.gameInfo || {};
+    const venue = gi.venue?.fullName || basic.venue || "Belirtilmemiş";
+    const city = gi.venue?.address?.city || "";
+    const cap = gi.venue?.capacity ? gi.venue.capacity.toLocaleString("tr-TR") : "-";
+    const att = gi.attendance ? Number(gi.attendance).toLocaleString("tr-TR") : "-";
+    const refs = (gi.officials || []).map(o => o.fullName || o.displayName).filter(Boolean).join(", ") || "Açıklanmadı";
+    let html = `<div class="card-box"><div><strong>Stadyum:</strong> ${esc(venue)} ${city ? "(" + esc(city) + ")" : ""}</div><div><strong>Kapasite:</strong> ${esc(cap)}</div><div><strong>Seyirci:</strong> ${esc(att)}</div><div><strong>Hakem:</strong> ${esc(refs)}</div><div><strong>Yayın:</strong> ${esc(basic.broadcast || "Belirtilmemiş")}</div></div>`;
+    const form = data.boxscore?.form || [];
+    if (form.length) {
+      html += `<div class="card-box"><div style="font-weight:800; color:var(--cyan); margin-bottom:.4rem;">📈 Son Maç Formu</div>` + form.map(f => {
+        const evs = (f.events || []).slice(0, 5).map(e => { const r = (e.gameResult || "").toUpperCase(); return `<span class="form-badge f${r === "W" ? "W" : r === "L" ? "L" : "D"}">${r === "W" ? "G" : r === "L" ? "M" : "B"}</span>`; }).join("");
+        return `<div style="margin:.25rem 0;"><strong>${esc(f.team?.displayName || "")}</strong> ${evs}</div>`;
+      }).join("") + `</div>`;
+    }
+    let h2h = [];
+    (data.headToHeadGames || []).forEach(x => { if (x.events) h2h.push(...x.events); else h2h.push(x); });
+    const seen = new Set(); h2h = h2h.filter(g => { const k = g.id || g.date; if (seen.has(k)) return false; seen.add(k); return true; });
+    if (h2h.length) {
+      html += `<div class="card-box"><div style="font-weight:800; color:var(--cyan); margin-bottom:.4rem;">⚔️ Önceki Karşılaşmalar</div>` + h2h.slice(0, 8).map(g => {
+        const c = g.competitions?.[0]; let line = "";
+        if (c?.competitors?.length > 1) { const t1 = c.competitors[0], t2 = c.competitors[1]; line = `${esc(t1.team?.shortDisplayName || "")} <strong>${esc(t1.score)}-${esc(t2.score)}</strong> ${esc(t2.team?.shortDisplayName || "")}`; }
+        else if (g.homeTeamScore !== undefined) line = `<strong>${esc(g.homeTeamScore)}-${esc(g.awayTeamScore)}</strong> ${esc(g.leagueName || g.opponent?.displayName || "")}`;
+        else return "";
+        return `<div class="tl-item"><span class="tl-min" style="min-width:5.5rem;">${g.date ? new Date(g.date).toLocaleDateString("tr-TR") : "-"}</span><span>${line}</span></div>`;
+      }).join("") + `</div>`;
+    }
+    body.innerHTML = html;
+  }
+}
+
+/* ---------- PUAN DURUMU ---------- */
+function openStandingsSheet() {
+  const sel = $("standingsLeagueSelect");
+  if (!sel.options.length) REAL_LEAGUES.forEach(([n, s]) => { const o = document.createElement("option"); o.value = s; o.textContent = n; sel.appendChild(o); });
+  if (fb.league !== "ALL" && [...sel.options].some(o => o.value === fb.league) && !sel.dataset.touched) sel.value = fb.league;
+  $("standingsSheet").classList.add("open");
+  loadStandingsData();
+}
+async function loadStandingsData() {
+  const sel = $("standingsLeagueSelect"); sel.dataset.touched = "1";
+  const slug = sel.value || "tur.1";
+  const body = $("standingsBody");
+  body.innerHTML = `<div class="card-box" style="color:var(--amber);">🏆 Puan durumu yükleniyor...</div>`;
+  try {
+    const data = await getJSON(`https://site.api.espn.com/apis/v2/sports/soccer/${slug}/standings`, { ms: 9000 });
+    const groups = (data.children || []).filter(c => c.standings?.entries?.length);
+    if (!groups.length) { body.innerHTML = `<div class="card-box">Bu turnuva için puan tablosu yok (kupa / eleme formatı olabilir).</div>`; return; }
+    let html = ""; const notes = new Map();
+    groups.forEach(gr => {
+      const rows = gr.standings.entries.map((en, i) => {
+        const st = {}; (en.stats || []).forEach(s => { st[s.name] = s.displayValue; });
+        return { en, st, rank: parseInt(st.rank) || i + 1 };
+      }).sort((a, b) => a.rank - b.rank);
+      html += `<div class="card-box" style="overflow-x:auto;">${groups.length > 1 ? `<div style="font-weight:800; color:var(--cyan); margin-bottom:.4rem;">${esc(gr.name || "")}</div>` : ""}
+        <table class="st-table"><thead><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>AV</th><th>P</th></tr></thead><tbody>` +
+        rows.map(({ en, st, rank }) => {
+          const t = en.team || {}; const logo = https(t.logos?.[0]?.href || "");
+          const note = en.note; if (note?.description) notes.set(note.description, note.color);
+          const fav = isFavTeam(t.displayName, t.shortDisplayName);
+          return `<tr class="${fav ? "favrow" : ""}"><td style="font-weight:800; color:var(--primary); ${note?.color ? `border-left:4px solid ${esc(note.color)};` : ""}">${rank}</td>
+            <td><div style="display:flex; align-items:center; gap:.35rem; font-weight:700;">${logo ? `<img src="${esc(logo)}" style="width:1.2rem; height:1.2rem; object-fit:contain;">` : ""}<span>${esc(t.shortDisplayName || t.displayName || "")}</span></div></td>
+            <td>${esc(st.gamesPlayed || 0)}</td><td>${esc(st.wins || 0)}</td><td>${esc(st.ties || 0)}</td><td>${esc(st.losses || 0)}</td><td>${esc(st.pointDifferential || 0)}</td><td style="font-weight:900; color:var(--mint);">${esc(st.points || 0)}</td></tr>`;
+        }).join("") + `</tbody></table></div>`;
+    });
+    if (notes.size) html += `<div class="card-box" style="font-size:.9rem;">` + [...notes].map(([d, c]) => `<div><span style="display:inline-block; width:.8rem; height:.8rem; background:${esc(c || "#888")}; border-radius:2px; margin-right:.4rem;"></span>${esc(d)}</div>`).join("") + `</div>`;
+    body.innerHTML = html;
+  } catch (e) {
+    body.innerHTML = `<div class="card-box" style="color:var(--rose);">Puan durumu şu an alınamadı. Birazdan tekrar deneyin.</div>`;
+  }
+}
+
+/* ================= 3. KONU ARAŞTIRICI ================= */
+function renderHist() {
+  $("histStrip").style.display = history.length ? "flex" : "none";
+  $("histStrip").innerHTML = history.map(h => `<button class="mini-chip" onclick="quickResearch(this.dataset.q)" data-q="${esc(h)}">${esc(h)}</button>`).join("");
+}
+function renderDefaultResearchHint() {
+  $("researchListContainer").innerHTML = `
+    <div class="item-row" onclick="quickResearch('Yapay zeka')"><div class="ir-main"><div class="item-meta"><span>💡 Örnek</span><span class="t">Dokun</span></div><div class="item-title">Yapay Zeka</div><div class="item-desc">Kutuya konu yazıp Enter'a basın: Wikipedia özeti, ansiklopedi ve güncel haber kaynakları listelenir; tam metin okuyucuda açılır.</div></div></div>
+    <div class="item-row" onclick="quickResearch('Adana')"><div class="ir-main"><div class="item-meta"><span>💡 Örnek</span><span class="t">Dokun</span></div><div class="item-title">Adana</div><div class="item-desc">Şehir, kişi, bilimsel kavram veya güncel olaylar.</div></div></div>`;
+}
+function quickResearch(term) { $("researchQuery").value = term; runResearch(); }
+let researchItems = {};
+async function runResearch() {
+  const q = $("researchQuery").value.trim();
+  if (!q) return;
+  history = [q, ...history.filter(h => h !== q)].slice(0, 8); saveJSON(LS.hist, history); renderHist();
+  const box = $("researchListContainer");
+  box.innerHTML = `<div class="empty" style="color:var(--amber);">⏳ '${esc(q)}' için ansiklopedi ve web kaynakları taranıyor...</div>`;
+
+  const wikiP = (async () => {
+    const s = await getJSON(`https://tr.wikipedia.org/w/api.php?action=query&list=search&srsearch=${enc(q)}&utf8=&format=json&origin=*&srlimit=4`);
+    const hits = s?.query?.search || [];
+    const sums = await Promise.allSettled(hits.slice(0, 3).map(h => getJSON(`https://tr.wikipedia.org/api/rest_v1/page/summary/${enc(h.title)}`)));
+    return sums.filter(x => x.status === "fulfilled" && x.value?.extract).map(x => ({
+      title: x.value.title, source: "Wikipedia", ts: 0, tag: "Ansiklopedi", wikiTitle: x.value.title,
+      summary: x.value.extract, fullText: x.value.extract, img: https(x.value.thumbnail?.source || ""),
+      link: x.value.content_urls?.desktop?.page || ""
+    }));
+  })();
+  const ddgP = (async () => {
+    const d = await getJSON(`https://api.duckduckgo.com/?q=${enc(q)}&format=json&no_html=1&skip_disambig=1`);
+    return d?.AbstractText ? [{ title: d.Heading || q, source: d.AbstractSource || "DuckDuckGo", ts: 0, tag: "Özet", summary: d.AbstractText, fullText: d.AbstractText, link: d.AbstractURL || "", img: https(d.Image ? (d.Image.startsWith("http") ? d.Image : "https://duckduckgo.com" + d.Image) : "") }] : [];
+  })();
+  const newsP = (async () => (await loadFeed({ n: "Haber", u: gnSearch(q), c: ["Araştırma"] }, true)).items.slice(0, 10))();
+
+  const [w, dd, nw] = await Promise.allSettled([wikiP, ddgP, newsP]);
+  const results = [...(w.value || []), ...(dd.value || [])];
+  const seenT = new Set(results.map(r => norm(r.title)));
+  const news = (nw.value || []).map(n => ({ ...n, tag: ago(n.ts) }));
+  const all = [...results.filter(r => { return true; }), ...news];
+
+  researchItems = {};
+  if (!all.length) { box.innerHTML = `<div class="empty" style="color:var(--rose);">'${esc(q)}' için sonuç bulunamadı. Farklı bir anahtar kelime deneyin.</div>`; return; }
+  box.innerHTML = all.map((it, i) => {
+    const id = "r" + i; researchItems[id] = it;
+    return `<div class="item-row" data-rid="${id}"><div class="ir-main"><div class="item-meta"><span>● ${esc(it.source)}</span><span class="t">${esc(it.tag || "")}</span></div><div class="item-title">${esc(it.title)}</div>${it.summary ? `<div class="item-desc">${esc(it.summary)}</div>` : ""}</div>${it.img ? `<img class="thumb" loading="lazy" referrerpolicy="no-referrer" src="${esc(it.img)}" onerror="this.remove()">` : ""}</div>`;
+  }).join("");
+}
+$("researchListContainer").addEventListener("click", e => {
+  const r = e.target.closest("[data-rid]");
+  if (r && researchItems[r.dataset.rid]) openReader(researchItems[r.dataset.rid]);
+});
+
+/* ================= 4. ŞEHİR: HAVA, EZAN, DEPREM, GÜNDEM ================= */
+const cityState = { weather: null, prayer: null, quakes: [], trends: [], quakeSeen: new Set(), quakeFirst: true };
+function wmo(c) {
+  if (c === 0) return ["☀️", "Açık"]; if (c <= 2) return ["⛅", "Parçalı bulutlu"]; if (c === 3) return ["☁️", "Kapalı"];
+  if (c === 45 || c === 48) return ["🌫", "Sisli"]; if (c >= 51 && c <= 57) return ["🌦", "Çisenti"];
+  if (c >= 61 && c <= 67) return ["🌧", "Yağmurlu"]; if (c >= 71 && c <= 77) return ["🌨", "Karlı"];
+  if (c >= 80 && c <= 82) return ["🌧", "Sağanak"]; if (c === 85 || c === 86) return ["🌨", "Kar sağanağı"];
+  if (c >= 95) return ["⛈", "Fırtına"]; return ["🌤", "—"];
+}
+const asciiCity = c => norm(c).replace(/[^a-z]/g, "");
+function changeCity() {
+  config.city = $("citySelect").value; saveCfg();
+  fetchCity();
+  if (activeCat === "Yerel") fetchAllNews(false, true);
+}
+async function fetchWeather() {
+  const city = config.city, [lat, lon] = CITIES[city] || CITIES["Adana"];
+  try {
+    const j = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4`);
+    cityState.weather = j;
+    const [ic, tx] = wmo(j.current.weather_code);
+    weatherTick = `${ic} ${city}: ${Math.round(j.current.temperature_2m)}°C`;
+    window._weatherSummary = `${city} için hava durumu ${Math.round(j.current.temperature_2m)} derece, ${tx}. Bugün en yüksek ${Math.round(j.daily.temperature_2m_max[0])}, en düşük ${Math.round(j.daily.temperature_2m_min[0])} derece.`;
+  } catch (e) {}
+  renderTicker();
+}
+async function fetchPrayer() {
+  try {
+    const j = await getJSON(`https://api.aladhan.com/v1/timingsByCity?city=${enc(asciiCity(config.city))}&country=Turkey&method=13`);
+    cityState.prayer = j?.data?.timings || null;
+  } catch (e) {}
+}
+async function fetchQuakes() {
+  try {
+    const j = await getJSON("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson", { ms: 9000 });
+    const list = (j.features || []).filter(f => { const [lo, la] = f.geometry.coordinates; return la >= 35.5 && la <= 42.5 && lo >= 25.5 && lo <= 45; })
+      .map(f => ({ id: f.id, mag: f.properties.mag, place: f.properties.place, time: f.properties.time }))
+      .sort((a, b) => b.time - a.time);
+    list.forEach(q => {
+      if (!cityState.quakeSeen.has(q.id)) {
+        cityState.quakeSeen.add(q.id);
+        if (!cityState.quakeFirst && q.mag >= 4.5) pushAlert("DEPREM", `M${q.mag.toFixed(1)} • ${q.place}`);
+      }
+    });
+    cityState.quakeFirst = false;
+    cityState.quakes = list;
+  } catch (e) {}
+}
+async function fetchTrends() {
+  try {
+    const xml = await getText("https://trends.google.com/trending/rss?geo=TR", { ms: 8000, validate: t => /<rss|<feed/i.test(t) });
+    const doc = new DOMParser().parseFromString(xml, "text/xml");
+    cityState.trends = [...doc.querySelectorAll("item")].slice(0, 8).map(it => ({
+      title: htmlToText(it.getElementsByTagName("title")[0]?.textContent),
+      traffic: it.getElementsByTagName("ht:approx_traffic")[0]?.textContent || ""
+    })).filter(t => t.title);
+  } catch (e) {}
+}
+async function fetchCity() {
+  await Promise.allSettled([fetchWeather(), fetchPrayer(), fetchQuakes(), fetchTrends()]);
+  renderCity();
+}
+function nextPrayerText(t) {
+  const names = [["Fajr", "İmsak"], ["Sunrise", "Güneş"], ["Dhuhr", "Öğle"], ["Asr", "İkindi"], ["Maghrib", "Akşam"], ["Isha", "Yatsı"]];
+  const now = new Date(); let next = null;
+  for (const [k, n] of names) {
+    const [h, m] = String(t[k]).split(":").map(x => parseInt(x));
+    const d = new Date(now); d.setHours(h, m, 0, 0);
+    if (d > now) { next = { n, d }; break; }
+  }
+  if (!next) { const [h, m] = String(t.Fajr).split(":").map(x => parseInt(x)); const d = new Date(now); d.setDate(d.getDate() + 1); d.setHours(h, m, 0, 0); next = { n: "İmsak", d }; }
+  const mins = Math.round((next.d - now) / 60000);
+  return `Sonraki: <b>${next.n}</b> ${hhmm(next.d)} (${Math.floor(mins / 60)} sa ${mins % 60} dk)`;
+}
+function renderCity() {
+  const box = $("cityAndSocialBox"); let html = "";
+  const w = cityState.weather;
+  if (w?.current) {
+    const [ic, tx] = wmo(w.current.weather_code);
+    html += `<div class="item-row" style="border-color:var(--cyan); cursor:default;"><div class="ir-main">
+      <div class="item-title" style="color:var(--cyan);">${ic} ${esc(config.city)}: ${Math.round(w.current.temperature_2m)}°C • ${esc(tx)}</div>
+      <div class="item-desc">Hissedilen ${Math.round(w.current.apparent_temperature)}°C • Nem %${w.current.relative_humidity_2m} • Rüzgâr ${Math.round(w.current.wind_speed_10m)} km/s</div>
+      <div class="item-desc" style="-webkit-line-clamp:4;">${w.daily.time.slice(1, 4).map((d, i) => { const k = i + 1; return `${new Date(d).toLocaleDateString("tr-TR", { weekday: "short" })} ${wmo(w.daily.weather_code[k])[0]} ${Math.round(w.daily.temperature_2m_min[k])}/${Math.round(w.daily.temperature_2m_max[k])}° %${w.daily.precipitation_probability_max[k] ?? 0}`; }).join(" • ")}</div>
+    </div></div>`;
+  } else html += `<div class="empty">Hava durumu alınamadı.</div>`;
+  if (cityState.prayer) html += `<div class="item-row" style="cursor:default;"><div class="ir-main"><div class="item-meta"><span>🕌 Ezan Vakitleri (Diyanet)</span></div>
+    <div class="item-desc" style="-webkit-line-clamp:3; color:var(--text);">İmsak ${cityState.prayer.Fajr} • Güneş ${cityState.prayer.Sunrise} • Öğle ${cityState.prayer.Dhuhr} • İkindi ${cityState.prayer.Asr} • Akşam ${cityState.prayer.Maghrib} • Yatsı ${cityState.prayer.Isha}</div>
+    <div class="item-desc" style="color:var(--amber);">${nextPrayerText(cityState.prayer)}</div></div></div>`;
+  html += `<div class="item-row" onclick="window.open('https://www.eczaneler.gen.tr/nobetci-${asciiCity(config.city)}','_blank','noopener')"><div class="ir-main"><div class="item-title">💊 ${esc(config.city)} Nöbetçi Eczaneler</div><div class="item-desc">Güncel liste için dokun (eczaneler.gen.tr).</div></div></div>`;
+  if (cityState.quakes.length) html += `<div class="sec-title">🌍 Son Depremler (Türkiye, USGS M2.5+)</div>` + cityState.quakes.slice(0, 5).map(q => `<div class="item-row" style="cursor:default;"><div class="ir-main"><div class="item-title" style="color:${q.mag >= 4.5 ? "var(--rose)" : "var(--text)"};">M${q.mag.toFixed(1)} • ${esc(q.place)}</div><div class="item-meta"><span></span><span class="t">${esc(ago(q.time))} önce</span></div></div></div>`).join("");
+  if (cityState.trends.length) html += `<div class="sec-title">📈 Google Trends Türkiye</div>` + cityState.trends.map(t => `<div class="item-row" data-trend="${esc(t.title)}"><div class="ir-main"><div class="item-title">${esc(t.title)}</div>${t.traffic ? `<div class="item-meta"><span></span><span class="t">${esc(t.traffic)} arama</span></div>` : ""}</div></div>`).join("");
+  box.innerHTML = html;
+}
+$("cityAndSocialBox").addEventListener("click", e => {
+  const t = e.target.closest("[data-trend]");
+  if (t) quickResearch(t.dataset.trend);
+});
+
+/* ================= RADAR & ARŞİV ================= */
+function promptAddKeyword() {
+  const kw = prompt("Takip edilecek kelimeyi yazın (örn: Dolar, KPSS, Fenerbahçe):");
+  if (kw && kw.trim() && !config.keywords.some(k => norm(k) === norm(kw.trim()))) {
+    config.keywords.push(kw.trim()); saveCfg(); renderRadarMini(); if (allNews.length) renderNewsCards(allNews);
+  }
+}
+function removeKeyword(i) { config.keywords.splice(i, 1); saveCfg(); renderRadarMini(); if (allNews.length) renderNewsCards(allNews); }
+function renderRadarMini() {
+  const box = $("radarMiniBox");
+  let html = `<div class="sec-title">Takip kelimeleri</div><div>${(config.keywords || []).map((k, i) => `<span class="kwchip">${esc(k)} <b onclick="removeKeyword(${i})">×</b></span>`).join("") || '<span style="color:var(--text-muted);">Yok</span>'}</div>`;
+  if (alertsLog.length) html += `<div class="sec-title">Son uyarılar</div>` + alertsLog.slice(0, 5).map(a => `<div class="item-row" style="border-color:var(--amber); cursor:default;"><div class="ir-main"><div class="item-title" style="color:var(--amber); font-size:.88rem;">🔔 ${esc(hhmm(a.t))} ${esc(a.cat)}: ${esc(a.msg)}</div></div></div>`).join("");
+  if (savedArchive.length) html += `<div class="sec-title">⭐ Kayıtlı (${savedArchive.length})</div>` + savedArchive.slice(0, 15).map((it, i) => `<div class="item-row" onclick="openArchiveItem(${i})"><div class="ir-main"><div class="item-meta"><span>${esc(it.source)}</span><span class="t" style="color:var(--rose);" onclick="event.stopPropagation(); deleteArchive(${i})">Sil</span></div><div class="item-title">${esc(it.title)}</div></div></div>`).join("");
+  box.innerHTML = html;
+}
+function openArchiveItem(i) { if (savedArchive[i]) openReader(savedArchive[i]); }
+function deleteArchive(i) { savedArchive.splice(i, 1); saveJSON(LS.arch, savedArchive); renderRadarMini(); }
+
+/* ================= OKUYUCU ================= */
+function extractArticle(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const og = doc.querySelector('meta[property="og:image"]')?.getAttribute("content") || "";
+  let paras = [];
+  for (const sel of ["article p", "[itemprop=articleBody] p", ".news-content p", ".article-body p", ".content-text p", "main p", "p"]) {
+    paras = [...doc.querySelectorAll(sel)].map(p => p.textContent.replace(/\s+/g, " ").trim()).filter(t => t.length > 50 && !/çerez|cookie|abone ol|tüm hakları|kvkk|©/i.test(t));
+    if (paras.join(" ").length > 300) break;
+  }
+  return { text: [...new Set(paras)].slice(0, 40).join("\n\n"), img: /^https?:/.test(og) ? https(og) : "" };
+}
+async function openReader(item) {
+  currentReaderItem = { ...item };
+  if (item.id) { readSet.add(item.id); saveJSON(LS.read, [...readSet].slice(-500)); const row = document.querySelector(`.item-row[data-id="${CSS.escape(item.id)}"]`); if (row) row.classList.add("read"); }
+  $("readerSheet").classList.add("open");
+  const isG = /news\.google\.com/.test(item.link || "");
+  const rd = $("readerBody");
+  const draw = () => {
+    const it = currentReaderItem;
+    rd.innerHTML = `
+      <div style="color:var(--primary); font-size:.9rem; font-weight:800; margin-bottom:.3rem;">${esc((it.source || "").toUpperCase())} ${it.ts ? "• " + esc(new Date(it.ts).toLocaleString("tr-TR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })) : ""}</div>
+      <h2 style="margin:0 0 .7rem; font-size:1.5rem; line-height:1.3; color:#f8fafc;">${esc(it.title)}</h2>
+      ${it.img ? `<img class="reader-img" referrerpolicy="no-referrer" src="${esc(it.img)}" onerror="this.remove()">` : ""}
+      <div id="readerSummarySlot"></div>
+      <div id="readerFullText" style="white-space:pre-line;">${esc(it.fullText || it.summary || "")}</div>
+      ${isG ? `<div class="card-box" style="margin-top:1rem; font-size:.9rem; color:var(--text-sub);">Bu haber Google Haberler üzerinden geldi; kaynağın tam metni doğrudan çekilemez. Haberin tamamı için üstteki <b>🔗 Aç</b> düğmesini kullanın.</div>` : ""}
+      ${it.link ? `<div style="margin-top:1rem; font-size:.85rem; color:var(--text-muted); word-break:break-all;">Kaynak: <a href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.link)}</a></div>` : ""}`;
+  };
+  draw();
+
+  try {
+    if (item.wikiTitle) {
+      const j = await getJSON(`https://tr.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exsectionformat=plain&titles=${enc(item.wikiTitle)}&format=json&origin=*&redirects=1`);
+      const pg = Object.values(j?.query?.pages || {})[0];
+      if (pg?.extract && pg.extract.length > (item.fullText || "").length) { currentReaderItem.fullText = pg.extract.slice(0, 14000); draw(); }
+    } else if (item.link && !isG && (!item.fullText || item.fullText.length < 400)) {
+      $("readerFullText").insertAdjacentHTML("afterend", `<div id="loadingFull" style="color:var(--amber); font-size:.9rem; margin-top:.5rem;">⏳ Haberin tam metni çekiliyor...</div>`);
+      const html = await getText(item.link, { ms: 9000, validate: t => /<p[\s>]/i.test(t) });
+      const a = extractArticle(html);
+      if (a.text.length > 200) { currentReaderItem.fullText = a.text; if (a.img && !currentReaderItem.img) currentReaderItem.img = a.img; draw(); }
+      else $("loadingFull")?.remove();
+    }
+  } catch (e) { $("loadingFull")?.remove(); }
+}
+function summarizeReaderArticle() {
+  if (!currentReaderItem) return;
+  const txt = currentReaderItem.fullText || currentReaderItem.summary || currentReaderItem.title || "";
+  const sentences = (txt.replace(/\n+/g, " ").match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [txt]).map(s => s.trim()).filter(s => s.length > 30);
+  let pick = sentences;
+  if (sentences.length > 5) {
+    const freq = {};
+    norm(txt).split(/[^a-z0-9]+/).filter(w => w.length > 3).forEach(w => { freq[w] = (freq[w] || 0) + 1; });
+    const scored = sentences.map((s, i) => { const ws = norm(s).split(/[^a-z0-9]+/).filter(w => w.length > 3); const sc = ws.reduce((a, w) => a + (freq[w] || 0), 0) / Math.sqrt(ws.length || 1); return { s, i, sc: sc + (i === 0 ? 3 : 0) }; });
+    pick = scored.sort((a, b) => b.sc - a.sc).slice(0, 5).sort((a, b) => a.i - b.i).map(x => x.s);
+  }
+  $("readerSummarySlot").innerHTML = `<div style="background:var(--lavender-bg); border:1px solid var(--lavender); border-radius:8px; padding:.7rem; margin-bottom:.9rem; font-size:1rem;"><div style="font-weight:800; color:var(--lavender); margin-bottom:.3rem;">⚡ HIZLI ÖZET</div>${(pick.length ? pick : [txt]).map(s => `<div>• ${esc(s)}</div>`).join("")}</div>`;
+}
+function saveReaderToArchive() {
+  if (!currentReaderItem) return;
+  const { fullText, ...slim } = currentReaderItem;
+  const keep = { ...slim, fullText: (fullText || "").slice(0, 6000) };
+  savedArchive = [keep, ...savedArchive.filter(x => x.title !== keep.title)].slice(0, 60);
+  saveJSON(LS.arch, savedArchive); renderRadarMini(); showToast("⭐ Arşive kaydedildi");
+}
+function exportReaderTxt() {
+  if (!currentReaderItem) return;
+  const blob = new Blob([`${currentReaderItem.title}\nKaynak: ${currentReaderItem.source}\n${currentReaderItem.link || ""}\n\n${currentReaderItem.fullText || currentReaderItem.summary || ""}`], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = (currentReaderItem.title || "Panelibo").replace(/[^\p{L}\p{N} ]+/gu, "").slice(0, 50).trim().replace(/ +/g, "_") + ".txt";
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function openReaderLink() { if (currentReaderItem?.link) window.open(currentReaderItem.link, "_blank", "noopener"); else showToast("Bu içerik için bağlantı yok."); }
+async function shareReader() {
+  if (!currentReaderItem) return;
+  const data = { title: currentReaderItem.title, text: currentReaderItem.title, url: currentReaderItem.link || undefined };
+  try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(`${data.title} ${data.url || ""}`); showToast("📋 Kopyalandı"); } } catch (e) {}
+}
+
+/* ================= AYARLAR ================= */
+function renderCustomRssList() {
+  $("customRssList").innerHTML = config.customRss.map((f, i) => `<div class="kwchip" style="display:flex; justify-content:space-between; width:100%;"><span style="overflow:hidden; text-overflow:ellipsis;">${esc(f.u)}</span><b onclick="removeCustomRss(${i})">×</b></div>`).join("");
+}
+function removeCustomRss(i) { config.customRss.splice(i, 1); saveCfg(); renderCustomRssList(); }
+function saveSettings() {
+  config.favTeams = $("setTeams").value.split(",").map(s => s.trim()).filter(Boolean);
+  config.usdAlarm = parseFloat($("setUsdAlarm").value) || 0;
+  config.goldAlarm = parseFloat($("setGoldAlarm").value) || 0;
+  config.tickers = $("setTickers").value.split(",").map(s => s.trim()).filter(Boolean);
+  const rss = $("setCustomRss").value.trim();
+  if (/^https?:\/\//.test(rss)) { config.customRss.push({ n: new URL(rss).hostname.replace("www.", ""), u: rss, c: ["Gündem"], h: 1 }); $("setCustomRss").value = ""; }
+  delete alarmState.usd; delete alarmState.gold;
+  saveCfg();
+  Object.values(fb.byLeague).flat().forEach(m => { m.fav = isFavTeam(m.hFullName, m.aFullName, m.hName, m.aName); });
+  renderFootball(); fetchMarkets(); fetchAllNews(false, true);
+  closeSheet("settingsSheet"); showToast("✅ Ayarlar kaydedildi");
+}
+function clearAllData() {
+  if (!confirm("Arşiv, okunma bilgisi, haber önbelleği ve ayarlar silinsin mi?")) return;
+  Object.values(LS).forEach(k => localStorage.removeItem(k));
+  location.reload();
+}
+function toggleAutoRefresh() {
+  autoRefresh = !autoRefresh;
+  const badge = $("liveBadge");
+  badge.classList.toggle("off", !autoRefresh);
+  badge.textContent = autoRefresh ? `● ${countdown}s` : "● DURDU";
+  updateSettingsButtons();
+}
+
+/* ================= SES / BRİFİNG ================= */
+function speakText(text) {
+  if (!("speechSynthesis" in window)) { showToast("⚠️ Tarayıcı sesli okumayı desteklemiyor."); return; }
+  const synth = window.speechSynthesis; synth.cancel();
+  const voices = synth.getVoices();
+  const voice = voices.find(v => /^tr/i.test(v.lang)) || null;
+  const parts = String(text).replace(/\s+/g, " ").match(/[^.!?]+[.!?]?/g) || [text];
+  const chunks = []; let cur = "";
+  parts.forEach(p => { if ((cur + p).length > 180 && cur) { chunks.push(cur); cur = p; } else cur += p; });
+  if (cur) chunks.push(cur);
+  chunks.forEach(c => { const u = new SpeechSynthesisUtterance(c.trim()); u.lang = "tr-TR"; if (voice) u.voice = voice; u.rate = 1.02; synth.speak(u); });
+}
+function stopSpeaking() { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }
+function readCurrentReader() {
+  if (currentReaderItem) speakText(`${currentReaderItem.source}. ${currentReaderItem.title}. ${(currentReaderItem.fullText || currentReaderItem.summary || "").slice(0, 3000)}`);
+}
+function readAllNews() {
+  if (allNews.length) speakText("Panelibo haber bülteni. " + allNews.slice(0, 8).map((n, i) => `Haber ${i + 1}. ${n.title}.`).join(" "));
+  else showToast("Henüz haber yüklenmedi.");
+}
+function runMorningBriefing() {
+  const fmt = k => mk[k] ? mk[k].fmt(mk[k].p).replace("₺", "") + " lira" : "bilinmiyor";
+  const favs = Object.values(fb.byLeague).flat().filter(m => m.fav && fb.offset === 0).slice(0, 4).map(m => m.state === "pre" ? `${m.hName} ${m.aName} maçı saat ${hhmm(m.date)}` : `${m.hName} ${m.hScore} ${m.aScore} ${m.aName}`);
+  const top5 = allNews.slice(0, 5).map((n, i) => `Haber ${i + 1}. ${n.title}.`).join(" ");
+  speakText(`Günaydın. Panelibo sabah brifingi. ${window._weatherSummary || ""} Dolar ${fmt("USD")}, Euro ${fmt("EUR")}, Gram altın ${fmt("GOLD")}. ${favs.length ? "Bugünün favori maçları: " + favs.join(". ") + "." : ""} Gündem: ${top5}`);
+}
+function startVoiceCommand() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast("⚠️ Bu tarayıcıda sesli komut desteklenmiyor."); return; }
+  const rec = new SR(); rec.lang = "tr-TR";
+  const btn = $("micBtn"); btn.firstChild.textContent = "🔴";
+  rec.onresult = e => {
+    const cmd = norm(e.results[0][0].transcript);
+    showToast(`🗣️ "${e.results[0][0].transcript}"`);
+    if (cmd.includes("brifing") || cmd.includes("gunaydin")) runMorningBriefing();
+    else if (cmd.includes("dur") && cmd.length < 8) stopSpeaking();
+    else if (cmd.includes("puan")) openStandingsSheet();
+    else if (cmd.includes("canli mac") || cmd.includes("canli skor")) { setStatusFilter("live"); }
+    else if (cmd.includes("favori mac")) { setStatusFilter("fav"); }
+    else if (cmd.includes("yenile")) refreshEverything();
+    else if (cmd.includes("bulten") || cmd.includes("haberleri oku")) readAllNews();
+    else if (cmd.includes("arastir")) { $("researchQuery").value = cmd.replace(/arastir|internette|nedir|kimdir/g, "").trim(); runResearch(); }
+    else { $("newsQuery").value = e.results[0][0].transcript; fetchAllNews(false, true); }
+  };
+  rec.onend = () => { btn.firstChild.textContent = "🎤"; };
+  rec.onerror = () => { btn.firstChild.textContent = "🎤"; };
+  rec.start();
+}
+
+/* ================= BAŞLATMA & ZAMANLAYICI ================= */
+function refreshEverything() {
+  countdown = 15;
+  fetchAllNews(false, true); fetchMarkets(); fetchFootball(false, true); fetchCity();
+}
+function initUI() {
+  // kategori şeridi
+  const catStrip = $("catStrip");
+  CATEGORIES.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "mini-chip" + (c === activeCat ? " active" : "");
+    b.textContent = c;
+    b.onclick = () => {
+      activeCat = c; config.ui.cat = c; saveCfg();
+      document.querySelectorAll("#catStrip .mini-chip").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      $("newsQuery").value = "";
+      fetchAllNews(false, true);
+    };
+    catStrip.appendChild(b);
+  });
+  // şehir seçimi
+  Object.keys(CITIES).forEach(city => {
+    const o = document.createElement("option"); o.value = city; o.textContent = city;
+    if (city === config.city) o.selected = true;
+    $("citySelect").appendChild(o);
+  });
+  $("setTeams").value = config.favTeams.join(", ");
+  $("setUsdAlarm").value = config.usdAlarm || "";
+  $("setGoldAlarm").value = config.goldAlarm || "";
+  $("setTickers").value = config.tickers.join(", ");
+
+  allNews.forEach(it => { if (!it.id) it.id = newsId(it.title); });
+  if (allNews.length) { renderNewsCards(allNews); $("newsStatus").textContent = "önbellek"; allNews.forEach(it => seenKeys.add(it.id)); }
+  renderRadarMini(); renderHist(); renderDefaultResearchHint(); renderTicker(); renderFootball();
+
+  fetchAllNews(false, true);
+  fetchMarkets();
+  fetchFootball(false, true);
+  fetchCity();
+
+  setInterval(() => {
+    if (!autoRefresh || document.hidden) return;
+    countdown--;
+    if (countdown <= 0) {
+      countdown = 15; tickN++;
+      if (fb.offset === 0) fetchFootball(true, tickN % 20 === 0);
+      else if (tickN % 20 === 0) fetchFootball(true, true);
+      if (activeMatch && $("matchSheet").classList.contains("open") && activeMatch.m.state !== "post") refreshOpenMatchDetail(true);
+      if (tickN % 4 === 0) fetchMarkets();
+      if (tickN % 6 === 0) fetchAllNews(true, false);
+      if (tickN % 20 === 0) fetchQuakes().then(renderCity);
+      if (tickN % 40 === 0) fetchCity();
+    }
+    $("liveBadge").textContent = `● ${countdown}s`;
+  }, 1000);
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && autoRefresh) { fetchFootball(true, false); fetchMarkets(); fetchAllNews(true, false); }
+  });
+  if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+}
+initUI();
+</script>
+</body>
+</html>

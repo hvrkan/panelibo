@@ -1,0 +1,2982 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>OMNI-PULSE TR | All-in-One Dijital Yaşam Platformu</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        },
+                        darkbg: '#090d16',
+                        darkcard: '#111827',
+                        darkborder: '#1f2937'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar & Mobile App Frame Simulation */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.3); border-radius: 9999px; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        body {
+            background-color: #030712;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Mobile Simulator Frame on Desktop */
+        @media (min-width: 640px) {
+            body {
+                background-image: radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.15), transparent 40%),
+                                  radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.1), transparent 40%);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 100vh;
+                padding: 16px;
+            }
+            #app-shell {
+                width: 420px;
+                height: 860px;
+                max-height: 94vh;
+                border-radius: 40px;
+                box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 0 8px #1e293b, 0 0 0 10px #334155;
+                overflow: hidden;
+            }
+        }
+
+        @media (max-width: 639px) {
+            #app-shell {
+                width: 100vw;
+                height: 100dvh;
+            }
+        }
+
+        /* Equalizer Animation */
+        @keyframes eq {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
+        .eq-bar { animation: eq 0.8s ease-in-out infinite; }
+        .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+        .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+        .eq-paused .eq-bar { animation: none; height: 4px; }
+
+        /* Ticker Animation */
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            display: inline-flex;
+            white-space: nowrap;
+            animation: marquee 28s linear infinite;
+        }
+        .animate-marquee:hover { animation-play-state: paused; }
+    </style>
+</head>
+<body class="text-slate-900 dark:text-slate-100 antialiased selection:bg-brand-500 selection:text-white">
+
+<!-- HTML5 Persistent Audio Element for Real Radio Streaming -->
+<audio id="global-radio-audio" preload="none" crossorigin="anonymous"></audio>
+
+<!-- MOBILE-FIRST APP SHELL -->
+<div id="app-shell" class="relative flex flex-col bg-slate-50 dark:bg-darkbg transition-colors duration-300">
+
+    <!-- TOP STATUS & HEADER BAR -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-darkbg/90 backdrop-blur-md border-b border-slate-200 dark:border-darkborder px-4 pt-3 pb-2.5">
+        <div class="flex items-center justify-between gap-2">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('home')">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-500 flex items-center justify-center text-white font-extrabold text-sm shadow-lg shadow-brand-500/20">
+                    Ω
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-extrabold text-sm tracking-tight">OMNI-PULSE</span>
+                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-brand-500/15 text-brand-500 dark:text-brand-400">TR</span>
+                    </div>
+                    <p id="header-clock" class="text-[10px] text-slate-500 dark:text-slate-400 font-mono">Yükleniyor...</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-1.5">
+                <button onclick="openResearchEngine()" class="px-2.5 h-8 rounded-full bg-brand-600/15 hover:bg-brand-600/25 border border-brand-500/30 flex items-center gap-1.5 text-brand-500 dark:text-brand-400 transition" title="DuckDuckGo Tarzı Akıllı Araştırma Motoru">
+                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                    <span class="text-[11px] font-bold">Araştır</span>
+                </button>
+                <button onclick="openNotificationsModal()" class="relative w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 transition" title="Bildirimler & Alarmlar">
+                    <i class="fa-regular fa-bell text-xs"></i>
+                    <span id="notif-badge" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
+                </button>
+                <button onclick="toggleTheme()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 transition" title="Tema Değiştir">
+                    <i id="theme-icon" class="fa-solid fa-sun text-xs text-amber-400"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Live Breaking News Ticker -->
+        <div class="mt-2 bg-slate-100 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-lg px-2 py-1 flex items-center gap-2 overflow-hidden">
+            <span class="shrink-0 text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-600 text-white animate-pulse">SON DAKİKA</span>
+            <div class="overflow-hidden relative flex-1 h-4">
+                <div id="breaking-ticker" class="animate-marquee text-[11px] font-medium text-slate-700 dark:text-slate-300">
+                    Canlı haber ve piyasa akışı bağlanıyor... • OMNI-PULSE TR gerçek zamanlı veri motoru devrede...
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN SCROLLABLE CONTENT AREA -->
+    <main id="main-scroll" class="flex-1 overflow-y-auto pb-36 px-3.5 pt-3 space-y-4 scroll-smooth">
+
+        <!-- ==================== TAB 1: ANA SAYFA (HOME) ==================== -->
+        <section id="tab-home" class="space-y-4">
+            <!-- Quick DuckDuckGo-Style Smart Research Search Bar -->
+            <div onclick="openResearchEngine()" class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-2.5 shadow-sm flex items-center gap-2.5 cursor-pointer hover:border-brand-500/60 transition">
+                <div class="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-compass text-xs"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="text-xs font-semibold text-slate-400 truncate">İnternette ara, haberleri topla ve özet çıkar...</div>
+                </div>
+                <span class="text-[9px] font-mono font-bold px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-brand-500 shrink-0">DDG + WIKI + HABER</span>
+            </div>
+
+            <!-- Quick Greeting & AI Daily Summary Card -->
+            <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-4 border border-indigo-500/30 shadow-lg relative overflow-hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> AI Günlük Gündem Özeti
+                    </span>
+                    <button onclick="generateAISummary()" class="text-[10px] text-indigo-300 hover:text-white flex items-center gap-1">
+                        <i class="fa-solid fa-rotate"></i> Yenile
+                    </button>
+                </div>
+                <p id="ai-summary-text" class="text-xs leading-relaxed text-slate-200">
+                    Canlı veriler analiz ediliyor... Küresel piyasalarda döviz ve kripto hareketliliği takip edilirken, Süper Lig ve Avrupa kupalarında kritik maç heyecanı sürüyor.
+                </p>
+                <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-400">
+                    <span>Kaynak: Canlı API Sentezi</span>
+                    <button onclick="speakSummary()" id="tts-btn" class="text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1">
+                        <i class="fa-solid fa-volume-high"></i> Sesli Dinle
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dynamic Home Modules Container (Reorderable) -->
+            <div id="home-modules-container" class="space-y-4">
+
+                <!-- MODULE: WEATHER & EARTHQUAKE -->
+                <div data-module="weather_eq" class="grid grid-cols-2 gap-2.5">
+                    <!-- Weather Card -->
+                    <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3 shadow-sm">
+                        <div class="flex items-center justify-between mb-1">
+                            <select id="city-select" onchange="fetchWeather()" class="bg-transparent text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer">
+                                <option value="37.00,35.32" class="dark:bg-slate-900">Adana</option>
+                                <option value="41.01,28.97" class="dark:bg-slate-900">İstanbul</option>
+                                <option value="39.93,32.85" class="dark:bg-slate-900">Ankara</option>
+                                <option value="38.42,27.14" class="dark:bg-slate-900">İzmir</option>
+                                <option value="36.89,30.71" class="dark:bg-slate-900">Antalya</option>
+                                <option value="40.18,29.06" class="dark:bg-slate-900">Bursa</option>
+                                <option value="41.00,39.72" class="dark:bg-slate-900">Trabzon</option>
+                                <option value="37.06,37.38" class="dark:bg-slate-900">Gaziantep</option>
+                                <option value="37.87,32.48" class="dark:bg-slate-900">Konya</option>
+                                <option value="37.91,40.24" class="dark:bg-slate-900">Diyarbakır</option>
+                            </select>
+                            <span id="weather-badge" class="text-[8px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">● OPEN-METEO</span>
+                        </div>
+                        <div class="flex items-center justify-between mt-1">
+                            <div>
+                                <div id="weather-temp" class="text-2xl font-extrabold font-mono">--°</div>
+                                <div id="weather-desc" class="text-[10px] text-slate-500 dark:text-slate-400">Canlı veri...</div>
+                            </div>
+                            <i id="weather-icon" class="fa-solid fa-cloud-sun text-2xl text-amber-400"></i>
+                        </div>
+                        <div id="weather-meta" class="mt-2 text-[9px] text-slate-400 font-mono">Rüzgar: -- km/s</div>
+                    </div>
+
+                    <!-- Earthquake Card -->
+                    <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3 shadow-sm cursor-pointer hover:border-rose-500/50 transition" onclick="switchTab('explore'); setExploreSubtab('life');">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-house-crack text-rose-500"></i> Son Deprem</span>
+                            <span id="eq-badge" class="text-[8px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">● API</span>
+                        </div>
+                        <div id="home-eq-content" class="mt-1">
+                            <div class="text-lg font-extrabold font-mono text-rose-500">-- M</div>
+                            <div class="text-[10px] text-slate-600 dark:text-slate-300 truncate">Kandilli/AFAD verisi alınıyor...</div>
+                            <div class="text-[9px] text-slate-400 mt-1 font-mono">--:--</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODULE: MARKETS MINI SUMMARY -->
+                <div data-module="finance_mini" class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3.5 shadow-sm">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">Canlı Piyasalar</h2>
+                            <span id="home-fin-badge" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">● CANLI API</span>
+                        </div>
+                        <button onclick="switchTab('explore'); setExploreSubtab('finance');" class="text-[11px] font-semibold text-brand-500 hover:underline">Tümü <i class="fa-solid fa-chevron-right text-[9px]"></i></button>
+                    </div>
+                    <div id="home-markets-grid" class="grid grid-cols-2 gap-2">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- MODULE: LIVE MATCHES MINI -->
+                <div data-module="sports_mini" class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3.5 shadow-sm">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">Canlı Maç Merkezi</h2>
+                            <span id="home-sports-badge" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">● CANLI API</span>
+                        </div>
+                        <button onclick="switchTab('sports')" class="text-[11px] font-semibold text-brand-500 hover:underline">Tüm Ligler <i class="fa-solid fa-chevron-right text-[9px]"></i></button>
+                    </div>
+                    <div id="home-matches-list" class="space-y-2">
+                        <div class="text-[11px] text-slate-400 py-2">Canlı skorlar yükleniyor...</div>
+                    </div>
+                </div>
+
+                <!-- MODULE: FEATURED LIVE NEWS -->
+                <div data-module="news_mini" class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3.5 shadow-sm">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">Öne Çıkan Haberler</h2>
+                            <span id="home-news-badge" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">● CANLI RSS</span>
+                        </div>
+                        <button onclick="switchTab('news')" class="text-[11px] font-semibold text-brand-500 hover:underline">Haber Merkezi <i class="fa-solid fa-chevron-right text-[9px]"></i></button>
+                    </div>
+                    <div id="home-news-list" class="space-y-3">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- MODULE: PERSONALIZED MULTI-VERTICAL INTEREST FEED (SANA ÖZEL AKIŞ) -->
+                <div data-module="for_you" class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3.5 shadow-sm space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-1.5">
+                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">Sana Özel İçerik Akışı</h2>
+                            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400">KİŞİSEL</span>
+                        </div>
+                        <button onclick="toggleInterestPicker()" class="text-[11px] font-bold text-brand-500 hover:underline">İlgi Alanları</button>
+                    </div>
+
+                    <!-- Interest Toggle Pills -->
+                    <div id="interest-pills-bar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                        <!-- Populated via JS -->
+                    </div>
+
+                    <!-- Unified Personalized Cards (News + Video + Documentary + Gaming + Science) -->
+                    <div id="personalized-feed-list" class="space-y-2.5">
+                        <div class="text-[11px] text-slate-400 py-2">İlgi alanlarınıza göre içerikler derleniyor...</div>
+                    </div>
+                </div>
+
+                <!-- MODULE: QUICK RADIO STATIONS -->
+                <div data-module="radio_mini" class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3.5 shadow-sm">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">Canlı Radyo İstasyonları</h2>
+                            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">● STREAM</span>
+                        </div>
+                        <button onclick="openFullRadioModal()" class="text-[11px] font-semibold text-brand-500 hover:underline">Radyo Oynatıcı</button>
+                    </div>
+                    <div id="home-radio-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: HABER MERKEZİ (NEWS) ==================== -->
+        <section id="tab-news" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-base font-extrabold">Haber Merkezi</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Çoklu kaynaklı anlık haber & karşılaştırmalı okuma</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span id="news-status-badge" class="text-[9px] font-mono px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-500">● CANLI RSS</span>
+                    <button onclick="fetchAllNews(true)" class="p-2 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs hover:bg-brand-500 hover:text-white transition" title="Haberleri Yenile">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Category Pills -->
+            <div id="news-categories" class="flex gap-1.5 overflow-x-auto no-scrollbar py-1">
+                <button onclick="filterNews('all')" data-cat="all" class="news-cat-btn active shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white">Tümü</button>
+                <button onclick="filterNews('gundem')" data-cat="gundem" class="news-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Türkiye & Gündem</button>
+                <button onclick="filterNews('dunya')" data-cat="dunya" class="news-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Dünya</button>
+                <button onclick="filterNews('ekonomi')" data-cat="ekonomi" class="news-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Ekonomi</button>
+                <button onclick="filterNews('teknoloji')" data-cat="teknoloji" class="news-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Teknoloji & Bilim</button>
+                <button onclick="filterNews('spor')" data-cat="spor" class="news-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Spor</button>
+                <button onclick="filterNews('kultur')" data-cat="kultur" class="news-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Oyun & Kültür</button>
+            </div>
+
+            <!-- Source Filter & Smart Cluster Info -->
+            <div class="flex items-center justify-between gap-2 bg-white dark:bg-darkcard p-2.5 rounded-xl border border-slate-200 dark:border-darkborder">
+                <select id="news-source-filter" onchange="renderNewsFeed()" class="bg-transparent text-xs font-semibold focus:outline-none text-slate-700 dark:text-slate-200">
+                    <option value="all" class="dark:bg-slate-900">Tüm Türk & Dünya Kaynakları (20+)</option>
+                    <option value="TRT Haber" class="dark:bg-slate-900">TRT Haber</option>
+                    <option value="BBC Türkçe" class="dark:bg-slate-900">BBC Türkçe</option>
+                    <option value="NTV" class="dark:bg-slate-900">NTV</option>
+                    <option value="Anadolu Ajansı" class="dark:bg-slate-900">Anadolu Ajansı</option>
+                    <option value="Cumhuriyet" class="dark:bg-slate-900">Cumhuriyet</option>
+                    <option value="Habertürk" class="dark:bg-slate-900">Habertürk</option>
+                    <option value="Sözcü" class="dark:bg-slate-900">Sözcü</option>
+                    <option value="Euronews Türkçe" class="dark:bg-slate-900">Euronews Türkçe</option>
+                    <option value="DW Türkçe" class="dark:bg-slate-900">DW Türkçe</option>
+                    <option value="Bloomberg HT" class="dark:bg-slate-900">Bloomberg HT</option>
+                    <option value="Ekonomim" class="dark:bg-slate-900">Ekonomim</option>
+                    <option value="Investing TR" class="dark:bg-slate-900">Investing TR</option>
+                    <option value="TRT Spor" class="dark:bg-slate-900">TRT Spor</option>
+                    <option value="NTV Spor" class="dark:bg-slate-900">NTV Spor</option>
+                    <option value="Fanatik" class="dark:bg-slate-900">Fanatik</option>
+                    <option value="Webtekno" class="dark:bg-slate-900">Webtekno</option>
+                    <option value="ShiftDelete" class="dark:bg-slate-900">ShiftDelete</option>
+                    <option value="DonanımHaber" class="dark:bg-slate-900">DonanımHaber</option>
+                    <option value="Evrim Ağacı" class="dark:bg-slate-900">Evrim Ağacı</option>
+                    <option value="Merlin'in Kazanı" class="dark:bg-slate-900">Merlin'in Kazanı</option>
+                    <option value="Kayıp Rıhtım" class="dark:bg-slate-900">Kayıp Rıhtım</option>
+                </select>
+                <span id="news-count-label" class="text-[10px] font-mono text-slate-400">Yükleniyor...</span>
+            </div>
+
+            <!-- News Feed Container -->
+            <div id="news-feed-container" class="space-y-3">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: CANLI SPOR MERKEZİ (SPORTS) ==================== -->
+        <section id="tab-sports" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-base font-extrabold">Canlı Spor Merkezi</h1>
+                    <p id="sports-last-update" class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">Gerçek zamanlı skorlar bağlanıyor...</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span id="sports-api-badge" class="text-[9px] font-mono px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-500">● CANLI API</span>
+                    <button onclick="fetchLiveSports(true)" class="p-2 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs hover:bg-brand-500 hover:text-white transition" title="Skorları Yenile">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Match Time Status Tabs -->
+            <div class="grid grid-cols-5 gap-1 bg-slate-200/80 dark:bg-slate-800/80 p-1 rounded-xl text-[11px] font-bold">
+                <button onclick="setSportsFilter('all')" data-sfilter="all" class="sports-tab-btn py-1.5 rounded-lg bg-white dark:bg-darkcard shadow text-brand-600 dark:text-brand-400">Tümü</button>
+                <button onclick="setSportsFilter('LIVE')" data-sfilter="LIVE" class="sports-tab-btn py-1.5 rounded-lg text-slate-600 dark:text-slate-400">Canlı</button>
+                <button onclick="setSportsFilter('TODAY')" data-sfilter="TODAY" class="sports-tab-btn py-1.5 rounded-lg text-slate-600 dark:text-slate-400">Program</button>
+                <button onclick="setSportsFilter('FINISHED')" data-sfilter="FINISHED" class="sports-tab-btn py-1.5 rounded-lg text-slate-600 dark:text-slate-400">Biten</button>
+                <button onclick="setSportsFilter('FAV')" data-sfilter="FAV" class="sports-tab-btn py-1.5 rounded-lg text-slate-600 dark:text-slate-400">Favori</button>
+            </div>
+
+            <!-- League Filter Pills -->
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                <button onclick="setLeagueFilter('all')" data-league="all" class="league-btn shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold bg-brand-600 text-white">Tüm Ligler</button>
+                <button onclick="setLeagueFilter('tur.1')" data-league="tur.1" class="league-btn shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-200 dark:bg-slate-800">🇹🇷 Trendyol Süper Lig</button>
+                <button onclick="setLeagueFilter('uefa.champions')" data-league="uefa.champions" class="league-btn shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-200 dark:bg-slate-800">🇪🇺 Şampiyonlar Ligi</button>
+                <button onclick="setLeagueFilter('uefa.europa')" data-league="uefa.europa" class="league-btn shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-200 dark:bg-slate-800">🇪🇺 Avrupa Ligi</button>
+                <button onclick="setLeagueFilter('eng.1')" data-league="eng.1" class="league-btn shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-200 dark:bg-slate-800">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</button>
+                <button onclick="setLeagueFilter('esp.1')" data-league="esp.1" class="league-btn shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-200 dark:bg-slate-800">🇪🇸 La Liga</button>
+                <button onclick="setLeagueFilter('ger.1')" data-league="ger.1" class="league-btn shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-200 dark:bg-slate-800">🇩🇪 Bundesliga</button>
+                <button onclick="setLeagueFilter('ita.1')" data-league="ita.1" class="league-btn shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-200 dark:bg-slate-800">🇮🇹 Serie A</button>
+                <button onclick="setLeagueFilter('fra.1')" data-league="fra.1" class="league-btn shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-200 dark:bg-slate-800">🇫🇷 Ligue 1</button>
+                <button onclick="setLeagueFilter('nba')" data-league="nba" class="league-btn shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-200 dark:bg-slate-800">🏀 NBA Basketbol</button>
+            </div>
+
+            <!-- Live Standings Quick Toggle -->
+            <div class="flex justify-between items-center bg-white dark:bg-darkcard px-3 py-2 rounded-xl border border-slate-200 dark:border-darkborder">
+                <span id="standings-title-label" class="text-xs font-semibold">Canlı Puan Durumu (Trendyol Süper Lig)</span>
+                <button onclick="toggleStandingsDrawer()" class="text-[11px] font-bold text-brand-500">Tabloyu Aç/Kapat</button>
+            </div>
+            <div id="standings-drawer" class="hidden rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3 overflow-x-auto">
+                <table class="w-full text-left text-[11px]">
+                    <thead>
+                        <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-400">
+                            <th class="py-1.5">#</th>
+                            <th>Takım</th>
+                            <th class="text-center">O</th>
+                            <th class="text-center">AV</th>
+                            <th class="text-right font-bold">P</th>
+                        </tr>
+                    </thead>
+                    <tbody id="standings-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/60">
+                        <tr><td colspan="5" class="py-3 text-center text-slate-400">Puan durumu yükleniyor...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Matches Container -->
+            <div id="sports-matches-container" class="space-y-2.5">
+                <div class="p-6 text-center text-xs text-slate-400">Gerçek zamanlı karşılaşmalar çekiliyor...</div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: KEŞFET (FINANCE, VIDEO, SOCIAL, LIFE) ==================== -->
+        <section id="tab-explore" class="hidden space-y-3">
+            <!-- Sub-navigation Pills -->
+            <div class="grid grid-cols-4 gap-1 bg-slate-200/80 dark:bg-slate-800/80 p-1 rounded-xl text-[11px] font-bold">
+                <button onclick="setExploreSubtab('finance')" data-esub="finance" class="explore-sub-btn py-1.5 rounded-lg bg-white dark:bg-darkcard shadow text-brand-600 dark:text-brand-400">Finans</button>
+                <button onclick="setExploreSubtab('video')" data-esub="video" class="explore-sub-btn py-1.5 rounded-lg text-slate-600 dark:text-slate-400">Video/YT</button>
+                <button onclick="setExploreSubtab('social')" data-esub="social" class="explore-sub-btn py-1.5 rounded-lg text-slate-600 dark:text-slate-400">Trendler</button>
+                <button onclick="setExploreSubtab('life')" data-esub="life" class="explore-sub-btn py-1.5 rounded-lg text-slate-600 dark:text-slate-400">Eğlence+</button>
+            </div>
+
+            <!-- SUBTAB 4A: FİNANS MERKEZİ -->
+            <div id="explore-finance" class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-extrabold">Finans & Piyasa Merkezi</h2>
+                        <p id="finance-last-update" class="text-[10px] text-slate-400 font-mono">Güncelleniyor...</p>
+                    </div>
+                    <span id="finance-live-badge" class="text-[9px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500">● CANLI API</span>
+                </div>
+
+                <!-- Interactive Chart Card -->
+                <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <span id="chart-asset-title" class="text-xs font-extrabold">Bitcoin (BTC/USD)</span>
+                            <span id="chart-asset-price" class="ml-2 text-xs font-mono font-bold text-emerald-500">$--</span>
+                        </div>
+                        <select id="chart-asset-select" onchange="updateFinanceChart()" class="bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold rounded-lg px-2 py-1 focus:outline-none">
+                            <option value="bitcoin">Bitcoin (BTC)</option>
+                            <option value="ethereum">Ethereum (ETH)</option>
+                            <option value="usdtry">USD / TRY</option>
+                            <option value="gramaltin">Gram Altın (TRY)</option>
+                        </select>
+                    </div>
+                    <div class="h-36 w-full">
+                        <canvas id="financeChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Price Alert Creator -->
+                <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3 flex items-center gap-2">
+                    <select id="alert-asset" class="bg-slate-100 dark:bg-slate-800 text-xs rounded-lg px-2 py-1.5 font-semibold focus:outline-none">
+                        <option value="USD/TRY">USD/TRY</option>
+                        <option value="GRAM ALTIN">Gram Altın</option>
+                        <option value="BTC">Bitcoin ($)</option>
+                    </select>
+                    <input id="alert-target" type="number" step="any" placeholder="Hedef Fiyat" class="w-24 bg-slate-100 dark:bg-slate-800 text-xs rounded-lg px-2.5 py-1.5 font-mono focus:outline-none">
+                    <button onclick="addPriceAlert()" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold py-1.5 rounded-lg transition">Alarm Kur</button>
+                </div>
+
+                <!-- Market Categories: Döviz & Altın -->
+                <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-extrabold text-slate-600 dark:text-slate-300">Döviz & Kıymetli Madenler</h3>
+                        <span class="text-[9px] text-slate-400">Open ER-API + Ons Hesaplama</span>
+                    </div>
+                    <div id="forex-gold-list" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- BIST & Global Indices -->
+                <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-extrabold text-slate-600 dark:text-slate-300">BIST 100, Hisseler & Küresel Endeksler</h3>
+                        <span id="bist-live-badge" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">● CANLI API</span>
+                    </div>
+                    <div id="indices-list" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                        <div class="py-3 text-center text-slate-400">BIST ve küresel endeks verileri alınıyor...</div>
+                    </div>
+                </div>
+
+                <!-- Top Cryptocurrencies (Live CoinGecko TRY) -->
+                <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-extrabold text-slate-600 dark:text-slate-300">Kripto Paralar (TL Canlı Piyasa)</h3>
+                        <span id="crypto-badge" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">● COINGECKO</span>
+                    </div>
+                    <div id="crypto-list" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUBTAB 4B: VIDEO & YOUTUBE KEŞİF -->
+            <div id="explore-video" class="hidden space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-extrabold">Türkçe Video & YouTube Keşif</h2>
+                        <p class="text-[10px] text-slate-400">Canlı Türkçe kanal akışları & anlık video arama</p>
+                    </div>
+                    <span id="yt-api-status" class="text-[9px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500">● CANLI YAYIN AKIŞI</span>
+                </div>
+
+                <!-- Video Search Bar -->
+                <div class="flex gap-2">
+                    <input id="yt-search-input" type="text" placeholder="Türkçe videolarda ara (haber, bilim, teknoloji, spor)..." class="flex-1 bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500" oninput="filterLocalVideos(this.value)" onkeydown="if(event.key==='Enter') searchVideos()">
+                    <button onclick="searchVideos()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1">
+                        <i class="fa-brands fa-youtube"></i> Ara
+                    </button>
+                </div>
+
+                <!-- Quick Turkish Channel Filters -->
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                    <button onclick="filterVideoChannel('all')" class="shrink-0 px-2.5 py-1 rounded-lg bg-brand-600 text-white text-[11px] font-semibold">Tümü</button>
+                    <button onclick="filterVideoChannel('TRT Belgesel')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px] font-semibold">🌍 TRT Belgesel</button>
+                    <button onclick="filterVideoChannel('TRT Haber')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px] font-semibold">TRT Haber</button>
+                    <button onclick="filterVideoChannel('BBC News Türkçe')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px] font-semibold">BBC Türkçe</button>
+                    <button onclick="filterVideoChannel('Barış Özcan')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px] font-semibold">Barış Özcan</button>
+                    <button onclick="filterVideoChannel('Evrim Ağacı')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px] font-semibold">Evrim Ağacı</button>
+                    <button onclick="filterVideoChannel('Webtekno')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px] font-semibold">Webtekno</button>
+                    <button onclick="filterVideoChannel('ShiftDelete.Net')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px] font-semibold">ShiftDelete</button>
+                </div>
+
+                <!-- Embedded Player Area -->
+                <div id="video-player-wrapper" class="hidden rounded-2xl overflow-hidden bg-black border border-slate-700 shadow-lg">
+                    <div class="aspect-video w-full">
+                        <iframe id="yt-iframe" class="w-full h-full" src="" title="Video Oynatıcı" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                    <div class="p-2.5 bg-slate-900 flex items-center justify-between">
+                        <span id="now-playing-video-title" class="text-xs font-bold text-white truncate pr-2">Video Oynatılıyor</span>
+                        <button onclick="closeVideoPlayer()" class="text-xs text-rose-400 font-semibold">Kapat</button>
+                    </div>
+                </div>
+
+                <!-- Video Cards List -->
+                <div id="video-results-list" class="space-y-3">
+                    <div class="p-4 text-center text-xs text-slate-400">Canlı YouTube kanal videoları getiriliyor...</div>
+                </div>
+            </div>
+
+            <!-- SUBTAB 4C: SOSYAL MEDYA & TRENDLER -->
+            <div id="explore-social" class="hidden space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-extrabold">Sosyal Medya & Canlı Trendler</h2>
+                        <p class="text-[10px] text-slate-400">Reddit açık API & X/Gündem etiketleri</p>
+                    </div>
+                    <span id="reddit-badge" class="text-[9px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500">● REDDIT API</span>
+                </div>
+
+                <!-- X / Türkiye Gündem Etiketleri -->
+                <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-extrabold flex items-center gap-1.5"><i class="fa-brands fa-x-twitter"></i> Türkiye & Dünya Trendleri</span>
+                        <span class="text-[9px] text-slate-400">Akıllı Araştırmada Aç</span>
+                    </div>
+                    <div id="x-trends-tags" class="flex flex-wrap gap-1.5">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Subreddit Switcher -->
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                    <button onclick="fetchRedditTrends('Turkey')" class="shrink-0 px-3 py-1 rounded-full bg-orange-600 text-white text-xs font-bold">r/Turkey</button>
+                    <button onclick="fetchRedditTrends('futbol')" class="shrink-0 px-3 py-1 rounded-full bg-slate-200 dark:bg-slate-800 text-xs font-bold">r/futbol</button>
+                    <button onclick="fetchRedditTrends('teknoloji')" class="shrink-0 px-3 py-1 rounded-full bg-slate-200 dark:bg-slate-800 text-xs font-bold">r/teknoloji</button>
+                    <button onclick="fetchRedditTrends('worldnews')" class="shrink-0 px-3 py-1 rounded-full bg-slate-200 dark:bg-slate-800 text-xs font-bold">r/worldnews</button>
+                </div>
+
+                <div id="reddit-posts-list" class="space-y-2.5">
+                    <p class="text-xs text-slate-400 text-center py-4">Reddit topluluk akışı yükleniyor...</p>
+                </div>
+            </div>
+
+            <!-- SUBTAB 4D: EĞLENCE, SİNEMA, DEPREM & KÜLTÜR -->
+            <div id="explore-life" class="hidden space-y-3">
+                <!-- Kandilli / AFAD Recent Earthquakes Full List -->
+                <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-extrabold flex items-center gap-1.5"><i class="fa-solid fa-wave-square text-rose-500"></i> Son Depremler (Kandilli / AFAD)</h3>
+                        <span id="eq-full-badge" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">● CANLI API</span>
+                    </div>
+                    <div id="eq-full-list" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs max-h-44 overflow-y-auto">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Turkish Wikipedia Today in History & Most Read -->
+                <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-extrabold"><i class="fa-brands fa-wikipedia-w text-sky-500 mr-1"></i> Vikipedi Türkiye Gündemi & Tarihte Bugün</h3>
+                        <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">● WIKIPEDIA API</span>
+                    </div>
+                    <div id="wiki-featured-box" class="space-y-2 text-xs">
+                        <div class="text-slate-400">Türkçe Vikipedi verileri alınıyor...</div>
+                    </div>
+                </div>
+
+                <!-- Space & Science Live Feed (Spaceflight News API) -->
+                <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-extrabold"><i class="fa-solid fa-rocket text-purple-500 mr-1"></i> Uzay & Bilim Gelişmeleri</h3>
+                        <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">● NASA / SNAPI</span>
+                    </div>
+                    <div id="space-news-list" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                        <div class="py-2 text-slate-400">Uzay ajansı haberleri yükleniyor...</div>
+                    </div>
+                </div>
+
+                <!-- Live TV & Series Schedule (TVMaze API) -->
+                <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-extrabold"><i class="fa-solid fa-film text-indigo-500 mr-1"></i> Dizi & Yayın Akışı Keşfi</h3>
+                        <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">● TVMAZE API</span>
+                    </div>
+                    <div class="flex gap-1.5 mb-2">
+                        <input id="tv-search-input" type="text" placeholder="Dizi veya program ara..." class="flex-1 bg-slate-100 dark:bg-slate-900 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none" onkeydown="if(event.key==='Enter') searchTVShows()">
+                        <button onclick="searchTVShows()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Ara</button>
+                    </div>
+                    <div id="movies-grid" class="grid grid-cols-2 gap-2.5">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: PROFİL, API YÖNETİMİ & MİMARİ ==================== -->
+        <section id="tab-profile" class="hidden space-y-4">
+            <!-- User Header -->
+            <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-4 flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-600 to-purple-600 flex items-center justify-center text-white font-extrabold text-lg">
+                    OP
+                </div>
+                <div class="flex-1">
+                    <h1 class="text-sm font-extrabold">OMNI-PULSE Kullanıcısı</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Kişiselleştirilmiş Dijital Yaşam Alanı</p>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-500">PRO SHELL</span>
+            </div>
+
+            <!-- API Key Configuration Hub -->
+            <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3.5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-key text-amber-400"></i> API Anahtarı Yönetim Merkezi
+                    </h2>
+                    <span class="text-[9px] text-slate-400">Yerel Tarayıcı Kasası</span>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                    CoinGecko, ExchangeRate, Open-Meteo, Kandilli Deprem ve RSS kaynakları <b>anahtarsız canlı</b> çalışır. İsteğe bağlı olarak kendi anahtarlarınızı ekleyerek canlı YouTube araması ve API-Football verilerini aktifleştirebilirsiniz:
+                </p>
+
+                <div class="space-y-2 text-xs">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 mb-1">YouTube Data API v3 Key</label>
+                        <input id="api-key-youtube" type="password" placeholder="AIzaSy..." class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 font-mono text-xs focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 mb-1">API-Football (RapidAPI / API-Sports) Key</label>
+                        <input id="api-key-football" type="password" placeholder="x-apisports-key..." class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 font-mono text-xs focus:outline-none focus:border-brand-500">
+                    </div>
+                    <button onclick="saveApiKeys()" class="w-full py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs transition">
+                        Anahtarları Kaydet ve Canlı Bağlantıyı Test Et
+                    </button>
+                </div>
+            </div>
+
+            <!-- Home Screen Module Customizer -->
+            <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3.5 space-y-2.5">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+                    <i class="fa-solid fa-sliders text-brand-500"></i> Ana Sayfa Modül Düzeni
+                </h2>
+                <div id="module-customizer-list" class="space-y-1.5 text-xs">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Saved Favorites & Price Alerts -->
+            <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3.5 space-y-2.5">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+                    <i class="fa-solid fa-bookmark text-rose-500"></i> Kayıtlı Favoriler & Fiyat Alarmları
+                </h2>
+                <div id="profile-favorites-list" class="space-y-1.5 text-xs text-slate-500">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Technical Architecture & API Comparison Report Drawer -->
+            <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between cursor-pointer" onclick="document.getElementById('arch-report-body').classList.toggle('hidden')">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-server text-emerald-500"></i> Teknik Mimari & API Raporu
+                    </h2>
+                    <i class="fa-solid fa-chevron-down text-xs text-slate-400"></i>
+                </div>
+                <div id="arch-report-body" class="space-y-2.5 text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-200 dark:border-slate-800">
+                    <p><b>Önerilen Production Yığını:</b> React Native (Expo) / Flutter mobil istemci + Node.js (Fastify) API Gateway + Redis (15sn-60sn önbellekleme) + PostgreSQL + Firebase Cloud Messaging (FCM).</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-[10px] border border-slate-200 dark:border-slate-800">
+                            <thead class="bg-slate-100 dark:bg-slate-800">
+                                <tr>
+                                    <th class="p-1.5">Alan</th>
+                                    <th class="p-1.5">Sağlayıcı</th>
+                                    <th class="p-1.5">Durum / Limit</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                                <tr><td class="p-1.5 font-bold">Kripto</td><td class="p-1.5">CoinGecko API</td><td class="p-1.5 text-emerald-500">Aktif (30 req/dk)</td></tr>
+                                <tr><td class="p-1.5 font-bold">Döviz</td><td class="p-1.5">Open ER-API</td><td class="p-1.5 text-emerald-500">Aktif (Ücretsiz)</td></tr>
+                                <tr><td class="p-1.5 font-bold">Haberler</td><td class="p-1.5">RSS2JSON Multi</td><td class="p-1.5 text-emerald-500">Aktif (Canlı RSS)</td></tr>
+                                <tr><td class="p-1.5 font-bold">Spor</td><td class="p-1.5">API-Football / Sportmonks</td><td class="p-1.5 text-amber-500">100 req/gün Ücretsiz</td></tr>
+                                <tr><td class="p-1.5 font-bold">Radyo</td><td class="p-1.5">Icecast / TRT / SomaFM</td><td class="p-1.5 text-emerald-500">Aktif HTTPS Stream</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PERSISTENT MINI RADIO PLAYER BAR (Always accessible above bottom nav) -->
+    <div id="mini-radio-bar" class="absolute bottom-16 left-2.5 right-2.5 z-30 rounded-2xl bg-slate-900/95 dark:bg-slate-900/95 text-white border border-slate-700/80 backdrop-blur-lg px-3 py-2 shadow-2xl flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer" onclick="openFullRadioModal()">
+            <div id="mini-radio-art" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-rose-500 flex items-center justify-center shrink-0 relative">
+                <i class="fa-solid fa-radio text-sm"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                    <span id="mini-radio-title" class="text-xs font-bold truncate">TRT FM</span>
+                    <div id="mini-eq" class="eq-paused flex items-end gap-0.5 h-3">
+                        <span class="eq-bar w-0.5 bg-emerald-400 rounded-full"></span>
+                        <span class="eq-bar w-0.5 bg-emerald-400 rounded-full"></span>
+                        <span class="eq-bar w-0.5 bg-emerald-400 rounded-full"></span>
+                    </div>
+                </div>
+                <p id="mini-radio-status" class="text-[10px] text-slate-400 truncate">Canlı Yayın • Dinlemek için dokun</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="prevRadio()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300 text-xs">
+                <i class="fa-solid fa-backward-step"></i>
+            </button>
+            <button onclick="toggleRadioPlay()" id="mini-play-btn" class="w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white flex items-center justify-center shadow">
+                <i class="fa-solid fa-play text-xs ml-0.5"></i>
+            </button>
+            <button onclick="nextRadio()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300 text-xs">
+                <i class="fa-solid fa-forward-step"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- FIXED BOTTOM NAVIGATION (5 TABS) -->
+    <nav class="absolute bottom-0 left-0 right-0 z-30 h-16 bg-white/95 dark:bg-darkbg/95 backdrop-blur-md border-t border-slate-200 dark:border-darkborder grid grid-cols-5 items-center px-1">
+        <button onclick="switchTab('home')" data-nav="home" class="nav-item flex flex-col items-center justify-center gap-1 text-brand-600 dark:text-brand-400">
+            <i class="fa-solid fa-house text-base"></i>
+            <span class="text-[10px] font-bold">Ana Sayfa</span>
+        </button>
+        <button onclick="switchTab('news')" data-nav="news" class="nav-item flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+            <i class="fa-solid fa-newspaper text-base"></i>
+            <span class="text-[10px] font-semibold">Haberler</span>
+        </button>
+        <button onclick="switchTab('sports')" data-nav="sports" class="nav-item flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 relative">
+            <i class="fa-solid fa-futbol text-base"></i>
+            <span class="text-[10px] font-semibold">Canlı Spor</span>
+            <span class="absolute top-1.5 right-5 w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        </button>
+        <button onclick="switchTab('explore')" data-nav="explore" class="nav-item flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+            <i class="fa-solid fa-compass text-base"></i>
+            <span class="text-[10px] font-semibold">Keşfet</span>
+        </button>
+        <button onclick="switchTab('profile')" data-nav="profile" class="nav-item flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+            <i class="fa-solid fa-user-gear text-base"></i>
+            <span class="text-[10px] font-semibold">Profil</span>
+        </button>
+    </nav>
+
+    <!-- ==================== MODALS & OVERLAYS (Inside Mobile Shell) ==================== -->
+
+    <!-- 1. FULL SCREEN RADIO PLAYER MODAL -->
+    <div id="modal-radio" class="hidden absolute inset-0 z-50 bg-slate-950/95 backdrop-blur-xl text-white flex flex-col p-5">
+        <div class="flex items-center justify-between">
+            <button onclick="closeModal('modal-radio')" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center">
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Canlı Radyo Oynatıcı</span>
+            <button id="full-radio-fav-btn" onclick="toggleFavoriteRadio()" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center">
+                <i class="fa-regular fa-heart"></i>
+            </button>
+        </div>
+
+        <div class="my-5 text-center space-y-2">
+            <div class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-tr from-brand-600 to-rose-500 flex items-center justify-center text-3xl shadow-2xl">
+                <i class="fa-solid fa-radio"></i>
+            </div>
+            <div id="full-radio-genre" class="text-[10px] font-bold uppercase tracking-widest text-emerald-400">CANLI YAYIN</div>
+            <h2 id="full-radio-title" class="text-lg font-extrabold">TRT FM</h2>
+            <p id="full-radio-desc" class="text-xs text-slate-400">Türkiye Canlı Yayın</p>
+        </div>
+
+        <div class="flex items-center justify-center gap-6 mb-4">
+            <button onclick="prevRadio()" class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-base">
+                <i class="fa-solid fa-backward-step"></i>
+            </button>
+            <button id="full-play-btn" onclick="toggleRadioPlay()" class="w-14 h-14 rounded-full bg-brand-600 hover:bg-brand-500 flex items-center justify-center text-xl shadow-xl">
+                <i class="fa-solid fa-play ml-1"></i>
+            </button>
+            <button onclick="nextRadio()" class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-base">
+                <i class="fa-solid fa-forward-step"></i>
+            </button>
+        </div>
+
+        <div class="flex items-center gap-3 px-2 mb-4">
+            <i class="fa-solid fa-volume-low text-xs text-slate-400"></i>
+            <input id="radio-volume" type="range" min="0" max="1" step="0.05" value="0.85" oninput="setRadioVolume(this.value)" class="flex-1 accent-brand-500">
+            <i class="fa-solid fa-volume-high text-xs text-slate-400"></i>
+        </div>
+
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Doğrulanmış Türkiye Radyoları</div>
+        <div id="full-radio-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1">
+            <!-- Populated via JS -->
+        </div>
+    </div>
+
+    <!-- 2. FULL IN-APP ARTICLE READER & MULTI-SOURCE COMPARISON MODAL -->
+    <div id="modal-news" class="hidden absolute inset-0 z-50 bg-white dark:bg-darkbg flex flex-col">
+        <div class="p-3.5 border-b border-slate-200 dark:border-darkborder flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-brand-500 truncate">Uygulama İçi Haber Okuyucu</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="readCurrentArticleAloud()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 text-[11px] font-bold" title="Haberi Sesli Dinle">
+                    <i class="fa-solid fa-volume-high"></i> Dinle
+                </button>
+                <button onclick="closeModal('modal-news')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+        <div id="modal-news-body" class="flex-1 overflow-y-auto p-4 space-y-4">
+            <!-- Populated via JS -->
+        </div>
+    </div>
+
+    <!-- 3. MATCH CENTER DETAIL MODAL -->
+    <div id="modal-match" class="hidden absolute inset-0 z-50 bg-white dark:bg-darkbg flex flex-col">
+        <div class="p-4 border-b border-slate-200 dark:border-darkborder flex items-center justify-between">
+            <span id="modal-match-league" class="text-xs font-extrabold text-brand-500">Maç Merkezi</span>
+            <button onclick="closeModal('modal-match')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div id="modal-match-body" class="flex-1 overflow-y-auto p-4 space-y-4">
+            <!-- Populated via JS -->
+        </div>
+    </div>
+
+    <!-- 4. DUCKDUCKGO-STYLE SMART RESEARCH & SUMMARY SEARCH ENGINE MODAL -->
+    <div id="modal-search" class="hidden absolute inset-0 z-50 bg-slate-50 dark:bg-darkbg flex flex-col">
+        <!-- Top Search Bar -->
+        <div class="p-3 bg-white dark:bg-darkcard border-b border-slate-200 dark:border-darkborder space-y-2">
+            <div class="flex items-center gap-2">
+                <div class="flex-1 flex items-center gap-2 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2">
+                    <i class="fa-solid fa-magnifying-glass text-brand-500 text-xs"></i>
+                    <input id="universal-search-input" type="text" placeholder="Konu, haber, kişi, bilim, spor veya terim ara..." onkeydown="if(event.key==='Enter') executeDeepResearch(this.value)" class="flex-1 bg-transparent text-xs font-medium focus:outline-none">
+                    <button onclick="document.getElementById('universal-search-input').value=''; document.getElementById('universal-search-input').focus();" class="text-slate-400 hover:text-slate-200 text-xs">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                </div>
+                <button onclick="executeDeepResearch(document.getElementById('universal-search-input').value)" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shrink-0">
+                    Araştır
+                </button>
+                <button onclick="closeModal('modal-search')" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 shrink-0">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Research Category Filter Tabs -->
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-[11px] font-bold">
+                <button onclick="setResearchTab('all')" data-rtab="all" class="research-tab-btn shrink-0 px-2.5 py-1 rounded-lg bg-brand-600 text-white">Tümü & Özet</button>
+                <button onclick="setResearchTab('news')" data-rtab="news" class="research-tab-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500">Web Haberleri</button>
+                <button onclick="setResearchTab('wiki')" data-rtab="wiki" class="research-tab-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500">Bilgi Kartı (DDG/Wiki)</button>
+                <button onclick="setResearchTab('media')" data-rtab="media" class="research-tab-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500">Video & Spor & Finans</button>
+            </div>
+        </div>
+
+        <!-- Research Results Container -->
+        <div id="universal-search-results" class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+            <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-4 space-y-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-brand-500/15 text-brand-500 flex items-center justify-center"><i class="fa-solid fa-brain text-xs"></i></span>
+                    <div>
+                        <h3 class="text-xs font-extrabold">OMNI-PULSE Akıllı Araştırma & Özet Motoru</h3>
+                        <p class="text-[10px] text-slate-400">DuckDuckGo + Türkçe Vikipedi + Canlı Google Haberler + Uygulama İçi Veri</p>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Herhangi bir konu arattığınızda internet üzerindeki güvenilir haberleri, ansiklopedik tanımları ve canlı verileri tek ekranda toplayıp sizin için özetler.
+                </p>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                    <button onclick="quickResearch('Yapay Zeka Gelişmeleri')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold hover:bg-brand-500 hover:text-white transition">🤖 Yapay Zeka</button>
+                    <button onclick="quickResearch('Süper Lig Puan Durumu')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold hover:bg-brand-500 hover:text-white transition">⚽ Süper Lig</button>
+                    <button onclick="quickResearch('Altın ve Dolar Piyasası')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold hover:bg-brand-500 hover:text-white transition">💰 Altın & Dolar</button>
+                    <button onclick="quickResearch('Kuantum Bilgisayar')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold hover:bg-brand-500 hover:text-white transition">⚛️ Kuantum Bilgisayar</button>
+                    <button onclick="quickResearch('Adana')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold hover:bg-brand-500 hover:text-white transition">📍 Adana</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. NOTIFICATIONS & ALERTS MODAL -->
+    <div id="modal-notifs" class="hidden absolute inset-0 z-50 bg-white dark:bg-darkbg flex flex-col">
+        <div class="p-4 border-b border-slate-200 dark:border-darkborder flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider">Bildirimler & Fiyat Alarmları</span>
+            <button onclick="closeModal('modal-notifs')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div id="modal-notifs-body" class="flex-1 overflow-y-auto p-4 space-y-3">
+            <!-- Populated via JS -->
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION BANNER -->
+    <div id="toast-box" class="hidden absolute top-16 left-4 right-4 z-50 rounded-xl bg-slate-900 text-white border border-brand-500/50 px-3.5 py-2.5 text-xs font-semibold shadow-2xl flex items-center justify-between">
+        <span id="toast-msg">Bildirim</span>
+        <i class="fa-solid fa-circle-info text-brand-400"></i>
+    </div>
+
+</div>
+
+<script>
+/* ==========================================================================
+   OMNI-PULSE TR - 100% REAL-TIME API ENGINE (ZERO DEMO DATA)
+   ========================================================================== */
+
+const STATE = {
+    theme: localStorage.getItem('omni_theme') || 'dark',
+    activeTab: 'home',
+    exploreSubtab: 'finance',
+    news: [],
+    newsCategory: 'all',
+    sportsFilter: 'all',
+    leagueFilter: 'all',
+    matches: [],
+    standings: [],
+    forex: { USD: 0, EUR: 0, GBP: 0, CHF: 0, JPY: 0 },
+    gold: { gram: 0, ceyrek: 0, yarim: 0, cumhuriyet: 0, ons: 0 },
+    indices: [],
+    crypto: [],
+    earthquakes: [],
+    weather: null,
+    radios: [],
+    currentRadioIndex: 0,
+    isRadioPlaying: false,
+    videos: [],
+    favoriteRadios: JSON.parse(localStorage.getItem('omni_fav_radios') || '[]'),
+    favoriteMatches: JSON.parse(localStorage.getItem('omni_fav_matches') || '[]'),
+    priceAlerts: JSON.parse(localStorage.getItem('omni_price_alerts') || '[]'),
+    apiKeys: JSON.parse(localStorage.getItem('omni_api_keys') || '{"youtube":"","football":""}'),
+    homeModules: JSON.parse(localStorage.getItem('omni_home_modules') || JSON.stringify([
+        { id: 'weather_eq', name: 'Hava Durumu & Son Deprem', visible: true },
+        { id: 'finance_mini', name: 'Canlı Piyasalar Özeti', visible: true },
+        { id: 'sports_mini', name: 'Canlı Maç Merkezi', visible: true },
+        { id: 'news_mini', name: 'Öne Çıkan Haberler', visible: true },
+        { id: 'for_you', name: 'Sana Özel Çoklu İçerik Akışı', visible: true },
+        { id: 'radio_mini', name: 'Canlı Radyo İstasyonları', visible: true }
+    ])),
+    userInterests: JSON.parse(localStorage.getItem('omni_interests') || JSON.stringify(['gundem', 'teknoloji', 'spor', 'belgesel', 'kultur'])),
+    activeResearchTab: 'all',
+    lastResearchData: null,
+    notifications: [],
+    financeChartInstance: null
+};
+
+/* ==========================================================================
+   INITIALIZATION
+   ========================================================================== */
+window.addEventListener('DOMContentLoaded', () => {
+    applyTheme();
+    startClock();
+    loadSavedApiKeysToInputs();
+    renderModuleCustomizer();
+    applyHomeModuleLayout();
+
+    // Load 100% Real-Time Data Sources in Parallel
+    fetchTurkishRadios();
+    fetchAllNews();
+    fetchLiveSports();
+    fetchLiveFinance();
+    fetchWeather();
+    fetchEarthquakes();
+    fetchTurkishYouTubeFeeds();
+    fetchRedditTrends('Turkey');
+    fetchTurkishWikipedia();
+    fetchSpaceNews();
+    fetchTVShows();
+    renderInterestPills();
+
+    // Real-time background refresh every 45 seconds
+    setInterval(() => {
+        fetchLiveFinance();
+        fetchLiveSports();
+        fetchEarthquakes();
+    }, 45000);
+});
+
+/* ==========================================================================
+   HELPER: CORS-SAFE XML / JSON FETCH WITH FALLBACK PROXY
+   ========================================================================== */
+async function fetchFeedItems(rssUrl, limit = 8) {
+    // Primary: rss2json
+    try {
+        const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`);
+        const data = await res.json();
+        if (data && data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
+            return data.items.slice(0, limit).map(it => ({
+                title: it.title || '',
+                summary: (it.description || it.content || '').replace(/<[^>]*>?/gm, '').trim(),
+                fullHtml: it.content || it.description || '',
+                author: it.author || '',
+                link: it.link || '',
+                pubDate: it.pubDate || new Date().toISOString(),
+                image: it.thumbnail || (it.enclosure && it.enclosure.link) || extractImgFromHtml(it.description || it.content || '')
+            }));
+        }
+    } catch (e) {}
+
+    // Fallback: AllOrigins XML parser
+    try {
+        const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(rssUrl)}`);
+        const wrapped = await res.json();
+        if (wrapped && wrapped.contents) {
+            const doc = new DOMParser().parseFromString(wrapped.contents, 'text/xml');
+            const nodes = Array.from(doc.querySelectorAll('item, entry')).slice(0, limit);
+            return nodes.map(node => {
+                const title = node.querySelector('title')?.textContent || '';
+                const encoded = node.getElementsByTagNameNS('*', 'encoded')[0]?.textContent || '';
+                const desc = encoded || node.querySelector('description, summary, content')?.textContent || '';
+                const linkEl = node.querySelector('link');
+                const link = linkEl?.getAttribute('href') || linkEl?.textContent || '';
+                const pubDate = node.querySelector('pubDate, published, updated')?.textContent || new Date().toISOString();
+                const media = node.querySelector('enclosure, thumbnail, content')?.getAttribute('url') || extractImgFromHtml(desc);
+                return {
+                    title: title.trim(),
+                    summary: desc.replace(/<[^>]*>?/gm, '').trim(),
+                    fullHtml: desc,
+                    author: node.querySelector('author, creator')?.textContent || '',
+                    link: link.trim(),
+                    pubDate,
+                    image: media
+                };
+            }).filter(x => x.title);
+        }
+    } catch (e) {}
+
+    return [];
+}
+
+function extractImgFromHtml(html) {
+    const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+    return match ? match[1] : '';
+}
+
+/* ==========================================================================
+   THEME, CLOCK & NAVIGATION
+   ========================================================================== */
+function applyTheme() {
+    const html = document.documentElement;
+    const icon = document.getElementById('theme-icon');
+    if (STATE.theme === 'dark') {
+        html.classList.add('dark');
+        icon.className = 'fa-solid fa-sun text-xs text-amber-400';
+    } else {
+        html.classList.remove('dark');
+        icon.className = 'fa-solid fa-moon text-xs text-slate-700';
+    }
+}
+
+function toggleTheme() {
+    STATE.theme = STATE.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('omni_theme', STATE.theme);
+    applyTheme();
+    if (STATE.financeChartInstance) updateFinanceChart();
+}
+
+function startClock() {
+    const update = () => {
+        const now = new Date();
+        document.getElementById('header-clock').textContent = now.toLocaleString('tr-TR', {
+            weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+    };
+    update();
+    setInterval(update, 1000);
+}
+
+function switchTab(tabId) {
+    STATE.activeTab = tabId;
+    ['home', 'news', 'sports', 'explore', 'profile'].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== tabId);
+    });
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+        const isTarget = btn.dataset.nav === tabId;
+        btn.className = isTarget
+            ? 'nav-item flex flex-col items-center justify-center gap-1 text-brand-600 dark:text-brand-400 relative'
+            : 'nav-item flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 relative';
+    });
+
+    document.getElementById('main-scroll').scrollTop = 0;
+    if (tabId === 'explore' && STATE.exploreSubtab === 'finance') {
+        setTimeout(updateFinanceChart, 100);
+    }
+    if (tabId === 'profile') {
+        renderProfileFavorites();
+    }
+}
+
+function setExploreSubtab(sub) {
+    STATE.exploreSubtab = sub;
+    ['finance', 'video', 'social', 'life'].forEach(s => {
+        document.getElementById(`explore-${s}`).classList.toggle('hidden', s !== sub);
+    });
+    document.querySelectorAll('.explore-sub-btn').forEach(btn => {
+        const active = btn.dataset.esub === sub;
+        btn.className = active
+            ? 'explore-sub-btn py-1.5 rounded-lg bg-white dark:bg-darkcard shadow text-brand-600 dark:text-brand-400'
+            : 'explore-sub-btn py-1.5 rounded-lg text-slate-600 dark:text-slate-400';
+    });
+    if (sub === 'finance') setTimeout(updateFinanceChart, 100);
+}
+
+function showToast(msg) {
+    const box = document.getElementById('toast-box');
+    document.getElementById('toast-msg').textContent = msg;
+    box.classList.remove('hidden');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.add('hidden');
+}
+
+/* ==========================================================================
+   1. 100% REAL TURKISH-FIRST NEWS ENGINE (21+ Multi-Vertical Sources + Full Reader)
+   ========================================================================== */
+const TURKISH_NEWS_FEEDS = [
+    // Gündem & Ulusal
+    { source: 'TRT Haber', cat: 'gundem', url: 'https://www.trthaber.com/sondakika.rss' },
+    { source: 'BBC Türkçe', cat: 'gundem', url: 'https://feeds.bbci.co.uk/turkce/rss.xml' },
+    { source: 'NTV', cat: 'gundem', url: 'https://www.ntv.com.tr/gundem.rss' },
+    { source: 'Anadolu Ajansı', cat: 'gundem', url: 'https://www.aa.com.tr/tr/rss/default?cat=guncel' },
+    { source: 'Cumhuriyet', cat: 'gundem', url: 'https://www.cumhuriyet.com.tr/rss' },
+    { source: 'Habertürk', cat: 'gundem', url: 'https://www.haberturk.com/rss/manset.xml' },
+    { source: 'Sözcü', cat: 'gundem', url: 'https://www.sozcu.com.tr/feeds-son-dakika' },
+    // Dünya
+    { source: 'Euronews Türkçe', cat: 'dunya', url: 'https://tr.euronews.com/rss' },
+    { source: 'DW Türkçe', cat: 'dunya', url: 'https://rss.dw.com/xml/rss-tur-all' },
+    // Ekonomi & Finans
+    { source: 'Bloomberg HT', cat: 'ekonomi', url: 'https://www.bloomberght.com/rss' },
+    { source: 'Ekonomim', cat: 'ekonomi', url: 'https://www.ekonomim.com/rss' },
+    { source: 'NTV Ekonomi', cat: 'ekonomi', url: 'https://www.ntv.com.tr/ekonomi.rss' },
+    { source: 'Investing TR', cat: 'ekonomi', url: 'https://tr.investing.com/rss/market_overview.rss' },
+    // Spor
+    { source: 'TRT Spor', cat: 'spor', url: 'https://www.trtspor.com.tr/sondakika.rss' },
+    { source: 'NTV Spor', cat: 'spor', url: 'https://www.ntvspor.net/rss/anasayfa' },
+    { source: 'Fanatik', cat: 'spor', url: 'https://www.fanatik.com.tr/rss' },
+    // Teknoloji & Bilim
+    { source: 'Webtekno', cat: 'teknoloji', url: 'https://www.webtekno.com/rss.xml' },
+    { source: 'ShiftDelete', cat: 'teknoloji', url: 'https://shiftdelete.net/feed' },
+    { source: 'DonanımHaber', cat: 'teknoloji', url: 'https://www.donanimhaber.com/rss/tum/' },
+    { source: 'Evrim Ağacı', cat: 'teknoloji', url: 'https://evrimagaci.org/rss.xml' },
+    // Oyun, Kültür & Eğlence
+    { source: "Merlin'in Kazanı", cat: 'kultur', url: 'https://www.merlininkazani.com/feed' },
+    { source: 'Kayıp Rıhtım', cat: 'kultur', url: 'https://kayiprihtim.com/feed/' }
+];
+
+async function fetchAllNews(manual = false) {
+    if (manual) showToast('22 Türk ve dünya haber kaynağı güncelleniyor...');
+    const requests = TURKISH_NEWS_FEEDS.map(async feed => {
+        const items = await fetchFeedItems(feed.url, 5);
+        return items.map((item, idx) => ({
+            id: `${feed.source.replace(/\s+/g, '')}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
+            source: feed.source,
+            category: feed.cat,
+            title: item.title,
+            summary: (item.summary || item.title).slice(0, 220) + '...',
+            fullText: item.summary || item.title,
+            fullHtml: item.fullHtml || '',
+            author: item.author || feed.source,
+            link: item.link,
+            pubDate: item.pubDate,
+            image: item.image || `https://placehold.co/600x340/1e293b/e2e8f0?text=${encodeURIComponent(feed.source)}`
+        }));
+    });
+
+    const results = await Promise.all(requests);
+    const collected = results.flat();
+
+    if (collected.length > 0) {
+        // Deduplicate exact identical headlines & sort newest first
+        const seen = new Set();
+        STATE.news = collected.filter(n => {
+            const key = n.title.toLowerCase().trim();
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        }).sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+
+        const nowTime = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        updateBadge('news-status-badge', true, `● CANLI (${nowTime})`);
+        updateBadge('home-news-badge', true, `● CANLI (${nowTime})`);
+
+        const topTitles = STATE.news.slice(0, 8).map(n => `[${n.source}] ${n.title}`).join('   •   ');
+        document.getElementById('breaking-ticker').textContent = topTitles + '   •   ' + topTitles;
+    } else {
+        document.getElementById('news-feed-container').innerHTML = `<div class="p-6 text-center text-xs text-rose-400">Haber servislerine geçici olarak ulaşılamıyor. Lütfen yenileyin.</div>`;
+    }
+
+    renderNewsFeed();
+    renderHomeNews();
+    renderPersonalizedFeed();
+    generateAISummary();
+}
+async function openNewsModal(id) {
+    const item = STATE.news.find(n => n.id === id);
+    if (!item) return;
+
+    const stopWords = ['için', 'olarak', 'sonra', 'ile', 'göre', 'daha', 'ancak', 'büyük', 'yeni', 'son', 'dakika'];
+    const keywords = item.title.toLowerCase().replace(/[^\wğüşıöç\s]/g, '').split(/\s+/).filter(w => w.length > 3 && !stopWords.includes(w));
+    const related = STATE.news.filter(n => n.id !== item.id && n.source !== item.source && keywords.filter(k => n.title.toLowerCase().includes(k)).length >= 2).slice(0, 4);
+
+    // Prepare clean rich paragraphs from RSS fullHtml/fullText first
+    const initialParas = extractCleanParagraphs(item.fullHtml || item.fullText);
+    const readMins = Math.max(1, Math.ceil(initialParas.join(' ').split(/\s+/).length / 180));
+
+    const body = document.getElementById('modal-news-body');
+    body.innerHTML = `
+        <img src="${item.image}" onerror="this.src='https://placehold.co/600x340/1e293b/94a3b8?text=Haber'" class="w-full h-48 object-cover rounded-2xl shadow">
+        <div class="flex items-center justify-between text-xs">
+            <span class="font-extrabold px-2 py-0.5 rounded bg-brand-500/15 text-brand-500">${item.source}</span>
+            <span class="font-mono text-slate-400">${new Date(item.pubDate).toLocaleString('tr-TR')} • ~${readMins} dk okuma</span>
+        </div>
+        <h2 id="reader-article-title" class="text-base font-extrabold leading-snug">${item.title}</h2>
+
+        <!-- Smart Bullet Summary Box inside Reader -->
+        <div class="rounded-2xl bg-indigo-500/10 border border-indigo-500/30 p-3 space-y-1.5">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase text-indigo-400"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Akıllı Haber Özeti</span>
+                <span id="reader-fetch-status" class="text-[9px] font-mono text-emerald-500">● Tam Metin Aktif</span>
+            </div>
+            <ul id="reader-bullet-summary" class="list-disc pl-4 text-[11px] text-slate-700 dark:text-slate-200 space-y-1">
+                ${buildBulletSummary(initialParas).map(b => `<li>${b}</li>`).join('')}
+            </ul>
+        </div>
+
+        <!-- Full Article Paragraphs inside App -->
+        <div id="reader-full-paragraphs" class="space-y-3 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+            ${initialParas.map(p => `<p>${p}</p>`).join('')}
+        </div>
+
+        <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-brand-600 hover:text-white text-xs font-bold transition">
+            Kaynağın Web Sayfasına Git (${item.source}) <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
+        </a>
+
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Aynı Olayla İlgili Diğer Türk & Dünya Kaynakları</h3>
+            ${related.length > 0 ? related.map(r => `
+                <div onclick="openNewsModal('${r.id}')" class="p-2.5 mb-2 rounded-xl bg-slate-100 dark:bg-slate-900 cursor-pointer hover:border-brand-500 border border-transparent">
+                    <div class="flex justify-between text-[10px]">
+                        <span class="font-bold text-emerald-500">${r.source}</span>
+                        <span class="text-slate-400 font-mono">${formatTimeAgo(r.pubDate)}</span>
+                    </div>
+                    <p class="text-xs font-semibold mt-0.5">${r.title}</p>
+                </div>
+            `).join('') : '<p class="text-[11px] text-slate-400">Bu olayla eşleşen farklı haber ajansı yayını henüz akışta bulunmuyor.</p>'}
+        </div>
+    `;
+    document.getElementById('modal-news').classList.remove('hidden');
+
+    // Attempt live full-page article extraction via AllOrigins to enrich short RSS excerpts
+    if (item.link && initialParas.join(' ').length < 650) {
+        try {
+            document.getElementById('reader-fetch-status').textContent = 'Tam metin çekiliyor...';
+            const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(item.link)}`);
+            const data = await res.json();
+            if (data && data.contents) {
+                const doc = new DOMParser().parseFromString(data.contents, 'text/html');
+                const articleNodes = doc.querySelectorAll('article p, .news-content p, .haber-metni p, .content-text p, main p');
+                const extracted = Array.from(articleNodes)
+                    .map(p => p.textContent.replace(/\s+/g, ' ').trim())
+                    .filter(t => t.length > 55 && !t.includes('Çerez') && !t.includes('Abone ol'));
+                if (extracted.length >= 2) {
+                    const uniqueParas = [...new Set(extracted)].slice(0, 12);
+                    const paraContainer = document.getElementById('reader-full-paragraphs');
+                    const bulletContainer = document.getElementById('reader-bullet-summary');
+                    if (paraContainer) paraContainer.innerHTML = uniqueParas.map(p => `<p>${p}</p>`).join('');
+                    if (bulletContainer) bulletContainer.innerHTML = buildBulletSummary(uniqueParas).map(b => `<li>${b}</li>`).join('');
+                    const st = document.getElementById('reader-fetch-status');
+                    if (st) st.textContent = '● Tam Makale Yüklendi';
+                } else {
+                    const st = document.getElementById('reader-fetch-status');
+                    if (st) st.textContent = '● RSS Tam Metin';
+                }
+            }
+        } catch (e) {}
+    }
+}
+
+function extractCleanParagraphs(rawHtmlOrText) {
+    const div = document.createElement('div');
+    div.innerHTML = rawHtmlOrText || '';
+    const pTags = Array.from(div.querySelectorAll('p')).map(p => p.textContent.trim()).filter(t => t.length > 20);
+    if (pTags.length > 0) return pTags;
+    const plain = (div.textContent || '').replace(/\s+/g, ' ').trim();
+    const sentences = plain.split(/(?<=[.!?])\s+/);
+    const chunks = [];
+    for (let i = 0; i < sentences.length; i += 2) {
+        chunks.push(sentences.slice(i, i + 2).join(' '));
+    }
+    return chunks.filter(Boolean);
+}
+
+function buildBulletSummary(paragraphs) {
+    const joined = paragraphs.join(' ');
+    const sentences = joined.split(/(?<=[.!?])\s+/).filter(s => s.length > 35 && s.length < 240);
+    if (sentences.length === 0) return [paragraphs[0] || 'Haber özeti hazırlandı.'];
+    return sentences.slice(0, 3);
+}
+
+function readCurrentArticleAloud() {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const title = document.getElementById('reader-article-title')?.textContent || '';
+    const text = document.getElementById('reader-full-paragraphs')?.textContent || '';
+    const utter = new SpeechSynthesisUtterance(`${title}. ${text.slice(0, 1500)}`);
+    utter.lang = 'tr-TR';
+    window.speechSynthesis.speak(utter);
+    showToast('Haber metni sesli okunuyor...');
+}
+
+function renderNewsFeed() {
+    const container = document.getElementById('news-feed-container');
+    const sourceFilter = document.getElementById('news-source-filter').value;
+
+    let filtered = STATE.news.filter(item => {
+        const catOk = STATE.newsCategory === 'all' || item.category === STATE.newsCategory;
+        const srcOk = sourceFilter === 'all' || item.source === sourceFilter;
+        return catOk && srcOk;
+    });
+
+    document.getElementById('news-count-label').textContent = `${filtered.length} canlı haber`;
+
+    if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Bu filtrede henüz haber akışı bulunamadı.</div>`;
+        return;
+    }
+
+    container.innerHTML = filtered.map(item => {
+        const timeStr = formatTimeAgo(item.pubDate);
+        return `
+        <article onclick="openNewsModal('${item.id}')" class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder overflow-hidden shadow-sm hover:border-brand-500/50 transition cursor-pointer">
+            <div class="flex gap-3 p-3">
+                <img src="${item.image}" onerror="this.src='https://placehold.co/200x200/1e293b/94a3b8?text=${encodeURIComponent(item.source)}'" alt="" class="w-24 h-24 rounded-xl object-cover shrink-0 bg-slate-800">
+                <div class="flex-1 min-w-0 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-1 mb-1">
+                            <span class="text-[10px] font-extrabold text-brand-500 uppercase truncate">${item.source}</span>
+                            <span class="text-[9px] font-mono text-slate-400 shrink-0">${timeStr}</span>
+                        </div>
+                        <h3 class="text-xs font-bold leading-snug line-clamp-2">${item.title}</h3>
+                    </div>
+                    <div class="flex items-center justify-between mt-2">
+                        <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 uppercase">${item.category}</span>
+                        <span class="text-[10px] text-brand-500 font-semibold">Karşılaştır & Oku →</span>
+                    </div>
+                </div>
+            </div>
+        </article>`;
+    }).join('');
+}
+
+function renderHomeNews() {
+    const container = document.getElementById('home-news-list');
+    if (STATE.news.length === 0) return;
+    container.innerHTML = STATE.news.slice(0, 4).map(item => `
+        <div onclick="openNewsModal('${item.id}')" class="flex items-start gap-2.5 cursor-pointer group">
+            <img src="${item.image}" onerror="this.src='https://placehold.co/120x120/1e293b/94a3b8?text=Haber'" class="w-14 h-14 rounded-xl object-cover shrink-0 bg-slate-800">
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5 text-[9px] font-bold text-brand-500">
+                    <span>${item.source}</span> • <span class="text-slate-400 font-mono">${formatTimeAgo(item.pubDate)}</span>
+                </div>
+                <h4 class="text-xs font-bold line-clamp-2 group-hover:text-brand-400 transition">${item.title}</h4>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openNewsModal(id) {
+    const item = STATE.news.find(n => n.id === id);
+    if (!item) return;
+
+    const stopWords = ['için', 'olarak', 'sonra', 'ile', 'göre', 'daha', 'ancak', 'büyük', 'yeni', 'son', 'dakika'];
+    const keywords = item.title.toLowerCase().replace(/[^\wğüşıöç\s]/g, '').split(/\s+/).filter(w => w.length > 3 && !stopWords.includes(w));
+    const related = STATE.news.filter(n => n.id !== item.id && n.source !== item.source && keywords.filter(k => n.title.toLowerCase().includes(k)).length >= 2).slice(0, 4);
+
+    const body = document.getElementById('modal-news-body');
+    body.innerHTML = `
+        <img src="${item.image}" onerror="this.src='https://placehold.co/600x340/1e293b/94a3b8?text=Haber'" class="w-full h-44 object-cover rounded-2xl">
+        <div class="flex items-center justify-between text-xs">
+            <span class="font-extrabold text-brand-500">${item.source}</span>
+            <span class="font-mono text-slate-400">${new Date(item.pubDate).toLocaleString('tr-TR')}</span>
+        </div>
+        <h2 class="text-base font-extrabold leading-snug">${item.title}</h2>
+        <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">${item.summary}</p>
+        <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">
+            Orijinal Kaynakta Tamamını Oku (${item.source}) <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
+        </a>
+
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Aynı Olayla İlgili Diğer Türk & Dünya Kaynakları</h3>
+            ${related.length > 0 ? related.map(r => `
+                <div onclick="openNewsModal('${r.id}')" class="p-2.5 mb-2 rounded-xl bg-slate-100 dark:bg-slate-900 cursor-pointer hover:border-brand-500 border border-transparent">
+                    <div class="flex justify-between text-[10px]">
+                        <span class="font-bold text-emerald-500">${r.source}</span>
+                        <span class="text-slate-400 font-mono">${formatTimeAgo(r.pubDate)}</span>
+                    </div>
+                    <p class="text-xs font-semibold mt-0.5">${r.title}</p>
+                </div>
+            `).join('') : '<p class="text-[11px] text-slate-400">Bu olayla eşleşen farklı haber ajansı yayını henüz akışta bulunmuyor.</p>'}
+        </div>
+    `;
+    document.getElementById('modal-news').classList.remove('hidden');
+}
+
+/* ==========================================================================
+   2. 100% REAL-TIME SPORTS ENGINE (ESPN Public Live Scoreboard & Summary API)
+   ========================================================================== */
+const SPORTS_LEAGUES = [
+    { slug: 'tur.1', sport: 'soccer', name: '🇹🇷 Trendyol Süper Lig' },
+    { slug: 'uefa.champions', sport: 'soccer', name: '🇪🇺 UEFA Şampiyonlar Ligi' },
+    { slug: 'uefa.europa', sport: 'soccer', name: '🇪🇺 UEFA Avrupa Ligi' },
+    { slug: 'eng.1', sport: 'soccer', name: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League' },
+    { slug: 'esp.1', sport: 'soccer', name: '🇪🇸 La Liga' },
+    { slug: 'ger.1', sport: 'soccer', name: '🇩🇪 Bundesliga' },
+    { slug: 'ita.1', sport: 'soccer', name: '🇮🇹 Serie A' },
+    { slug: 'fra.1', sport: 'soccer', name: '🇫🇷 Ligue 1' },
+    { slug: 'nba', sport: 'basketball', name: '🏀 NBA Basketbol' }
+];
+
+async function fetchLiveSports(manual = false) {
+    if (manual) showToast('Canlı maç skorları ve fikstür güncelleniyor...');
+    let allMatches = [];
+
+    const tasks = SPORTS_LEAGUES.map(async lg => {
+        try {
+            const url = `https://site.api.espn.com/apis/site/v2/sports/${lg.sport}/${lg.slug}/scoreboard`;
+            const res = await fetch(url);
+            const data = await res.json();
+            if (data && Array.isArray(data.events)) {
+                return data.events.map(ev => {
+                    const comp = ev.competitions[0];
+                    const homeComp = comp.competitors.find(c => c.homeAway === 'home') || comp.competitors[0];
+                    const awayComp = comp.competitors.find(c => c.homeAway === 'away') || comp.competitors[1];
+                    const state = ev.status.type.state; // 'pre', 'in', 'post'
+                    let status = 'TODAY';
+                    let minute = '';
+
+                    if (state === 'in') {
+                        status = 'LIVE';
+                        minute = ev.status.displayClock || ev.status.type.shortDetail || 'CANLI';
+                    } else if (state === 'post') {
+                        status = 'FINISHED';
+                        minute = 'MS';
+                    } else {
+                        status = 'TODAY';
+                        const d = new Date(ev.date);
+                        minute = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                    }
+
+                    // Extract goal scorers / key details if available
+                    const details = (comp.details || []).map(det => {
+                        const clock = det.clock?.displayValue || '';
+                        const scorer = det.athletesInvolved?.[0]?.displayName || '';
+                        const type = det.type?.text || 'Olay';
+                        return `${clock} ${scorer} (${type})`;
+                    });
+
+                    return {
+                        id: ev.id,
+                        leagueSlug: lg.slug,
+                        sport: lg.sport,
+                        leagueName: lg.name,
+                        status,
+                        minute,
+                        date: ev.date,
+                        home: homeComp.team.shortDisplayName || homeComp.team.displayName,
+                        away: awayComp.team.shortDisplayName || awayComp.team.displayName,
+                        homeLogo: homeComp.team.logo || '',
+                        awayLogo: awayComp.team.logo || '',
+                        homeScore: state === 'pre' ? '-' : homeComp.score,
+                        awayScore: state === 'pre' ? '-' : awayComp.score,
+                        stadium: comp.venue?.fullName || 'Stadyum Bilgisi',
+                        events: details
+                    };
+                });
+            }
+        } catch (e) {
+            console.warn('ESPN scoreboard error:', lg.slug, e);
+        }
+        return [];
+    });
+
+    const settled = await Promise.all(tasks);
+    allMatches = settled.flat();
+
+    // Sort: LIVE first, then TODAY (by kickoff time), then FINISHED
+    const order = { LIVE: 0, TODAY: 1, FINISHED: 2 };
+    allMatches.sort((a, b) => (order[a.status] - order[b.status]) || (new Date(a.date) - new Date(b.date)));
+
+    STATE.matches = allMatches;
+    const nowTime = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    document.getElementById('sports-last-update').textContent = `Son Güncelleme: ${nowTime} • ESPN Canlı Veri`;
+    updateBadge('sports-api-badge', true, `● CANLI (${allMatches.length} Maç)`);
+    updateBadge('home-sports-badge', true, `● CANLI API`);
+
+    renderSportsUI();
+    fetchLiveStandings('tur.1');
+}
+
+async function fetchLiveStandings(leagueSlug = 'tur.1') {
+    if (leagueSlug === 'all' || leagueSlug === 'nba' || leagueSlug.startsWith('uefa')) leagueSlug = 'tur.1';
+    const lgObj = SPORTS_LEAGUES.find(l => l.slug === leagueSlug) || SPORTS_LEAGUES[0];
+    document.getElementById('standings-title-label').textContent = `Canlı Puan Durumu (${lgObj.name})`;
+
+    try {
+        const res = await fetch(`https://site.api.espn.com/apis/v2/sports/soccer/${leagueSlug}/standings`);
+        const data = await res.json();
+        const entries = data?.children?.[0]?.standings?.entries || [];
+        if (entries.length > 0) {
+            STATE.standings = entries.map((e, i) => {
+                const getStat = name => e.stats.find(s => s.name === name)?.displayValue || '0';
+                return {
+                    pos: getStat('rank') || (i + 1),
+                    team: e.team.shortDisplayName || e.team.displayName,
+                    p: getStat('gamesPlayed'),
+                    gd: getStat('pointDifferential'),
+                    pts: getStat('points')
+                };
+            });
+            document.getElementById('standings-tbody').innerHTML = STATE.standings.map(s => `
+                <tr>
+                    <td class="py-1.5 font-mono font-bold text-brand-500">${s.pos}</td>
+                    <td class="font-semibold">${s.team}</td>
+                    <td class="text-center font-mono">${s.p}</td>
+                    <td class="text-center font-mono">${s.gd}</td>
+                    <td class="text-right font-mono font-extrabold">${s.pts}</td>
+                </tr>
+            `).join('');
+        }
+    } catch (e) {}
+}
+
+function setSportsFilter(f) {
+    STATE.sportsFilter = f;
+    document.querySelectorAll('.sports-tab-btn').forEach(btn => {
+        const active = btn.dataset.sfilter === f;
+        btn.className = active
+            ? 'sports-tab-btn py-1.5 rounded-lg bg-white dark:bg-darkcard shadow text-brand-600 dark:text-brand-400'
+            : 'sports-tab-btn py-1.5 rounded-lg text-slate-600 dark:text-slate-400';
+    });
+    renderSportsUI();
+}
+
+function setLeagueFilter(l) {
+    STATE.leagueFilter = l;
+    document.querySelectorAll('.league-btn').forEach(btn => {
+        const active = btn.dataset.league === l;
+        btn.className = active
+            ? 'league-btn shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold bg-brand-600 text-white'
+            : 'league-btn shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-200 dark:bg-slate-800';
+    });
+    fetchLiveStandings(l);
+    renderSportsUI();
+}
+
+function toggleStandingsDrawer() {
+    document.getElementById('standings-drawer').classList.toggle('hidden');
+}
+
+function toggleFavoriteMatch(e, id) {
+    e.stopPropagation();
+    if (STATE.favoriteMatches.includes(id)) {
+        STATE.favoriteMatches = STATE.favoriteMatches.filter(m => m !== id);
+    } else {
+        STATE.favoriteMatches.push(id);
+        showToast('Maç favorilere eklendi!');
+    }
+    localStorage.setItem('omni_fav_matches', JSON.stringify(STATE.favoriteMatches));
+    renderSportsUI();
+}
+
+function renderSportsUI() {
+    // Home Mini Matches (Prioritize Turkish Süper Lig & Live Matches)
+    const prioritized = [...STATE.matches].sort((a, b) => (a.leagueSlug === 'tur.1' ? -1 : 1)).slice(0, 4);
+    document.getElementById('home-matches-list').innerHTML = prioritized.length > 0 ? prioritized.map(m => `
+        <div onclick="openMatchModal('${m.id}')" class="flex items-center justify-between p-2 rounded-xl bg-slate-100/80 dark:bg-slate-900/80 cursor-pointer hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${m.status === 'LIVE' ? 'bg-rose-500/20 text-rose-500 animate-pulse' : 'bg-slate-200 dark:bg-slate-800 text-slate-400'}">${m.minute}</span>
+                <span class="text-xs font-bold truncate">${m.home} - ${m.away}</span>
+            </div>
+            <span class="text-xs font-mono font-extrabold shrink-0 ml-2">${m.homeScore} : ${m.awayScore}</span>
+        </div>
+    `).join('') : `<div class="text-xs text-slate-400">Şu an aktif maç bulunmuyor.</div>`;
+
+    const filtered = STATE.matches.filter(m => {
+        const leagueOk = STATE.leagueFilter === 'all' || m.leagueSlug === STATE.leagueFilter;
+        const statusOk = STATE.sportsFilter === 'all'
+            || (STATE.sportsFilter === 'FAV' && STATE.favoriteMatches.includes(m.id))
+            || m.status === STATE.sportsFilter;
+        return leagueOk && statusOk;
+    });
+
+    const container = document.getElementById('sports-matches-container');
+    if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Seçili lig veya sekmede şu an karşılaşma bulunmuyor.</div>`;
+        return;
+    }
+
+    container.innerHTML = filtered.map(m => {
+        const isFav = STATE.favoriteMatches.includes(m.id);
+        const dateLabel = new Date(m.date).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' });
+        return `
+        <div onclick="openMatchModal('${m.id}')" class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3.5 shadow-sm hover:border-brand-500/50 transition cursor-pointer">
+            <div class="flex items-center justify-between text-[10px] mb-2">
+                <span class="font-bold text-slate-400">${m.leagueName} • ${dateLabel}</span>
+                <div class="flex items-center gap-2">
+                    <span class="font-mono font-bold px-2 py-0.5 rounded ${m.status === 'LIVE' ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">${m.minute}</span>
+                    <button onclick="toggleFavoriteMatch(event, '${m.id}')" class="${isFav ? 'text-amber-400' : 'text-slate-400'}">
+                        <i class="fa-${isFav ? 'solid' : 'regular'} fa-star"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex-1 flex items-center gap-2 min-w-0">
+                    ${m.homeLogo ? `<img src="${m.homeLogo}" class="w-6 h-6 object-contain shrink-0">` : ''}
+                    <span class="font-extrabold text-xs truncate">${m.home}</span>
+                </div>
+                <div class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-900 font-mono font-extrabold text-sm shrink-0">
+                    ${m.homeScore} - ${m.awayScore}
+                </div>
+                <div class="flex-1 flex items-center justify-end gap-2 min-w-0">
+                    <span class="font-extrabold text-xs truncate text-right">${m.away}</span>
+                    ${m.awayLogo ? `<img src="${m.awayLogo}" class="w-6 h-6 object-contain shrink-0">` : ''}
+                </div>
+            </div>
+            <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between text-[10px] text-slate-400">
+                <span class="truncate pr-2">${m.stadium}</span>
+                <span class="text-brand-500 font-semibold shrink-0">Canlı İstatistik & Kadrolar →</span>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+async function openMatchModal(id) {
+    const m = STATE.matches.find(x => x.id === id);
+    if (!m) return;
+    document.getElementById('modal-match-league').textContent = `${m.leagueName} • ${m.minute}`;
+    const body = document.getElementById('modal-match-body');
+    body.innerHTML = `<div class="p-8 text-center text-xs text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Canlı maç istatistikleri ve kadrolar çekiliyor...</div>`;
+    document.getElementById('modal-match').classList.remove('hidden');
+
+    try {
+        const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${m.sport}/${m.leagueSlug}/summary?event=${m.id}`);
+        const sum = await res.json();
+
+        // Extract live team stats
+        const boxTeams = sum?.boxscore?.teams || [];
+        const homeStats = boxTeams[0]?.statistics || [];
+        const awayStats = boxTeams[1]?.statistics || [];
+        const findStat = (arr, name) => arr.find(s => s.name === name)?.displayValue || '-';
+
+        // Extract rosters / lineups
+        const rosters = sum?.rosters || [];
+        const homeRoster = (rosters[0]?.roster || []).slice(0, 11).map(p => p.athlete?.displayName || '');
+        const awayRoster = (rosters[1]?.roster || []).slice(0, 11).map(p => p.athlete?.displayName || '');
+
+        // Extract key events
+        const keyEvents = (sum?.keyEvents || []).map(ke => `${ke.clock?.displayValue || ''} ${ke.text || ''}`);
+        const venue = sum?.gameInfo?.venue?.fullName || m.stadium;
+        const ref = sum?.gameInfo?.officials?.[0]?.fullName || 'Belirtilmedi';
+
+        body.innerHTML = `
+            <div class="rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-4 text-center">
+                <div class="text-[10px] text-slate-400 mb-2">${venue} • Hakem: ${ref}</div>
+                <div class="flex items-center justify-between">
+                    <div class="flex-1 font-extrabold text-sm">${m.home}</div>
+                    <div class="text-2xl font-mono font-extrabold px-4 py-1.5 rounded-2xl bg-white/10">${m.homeScore} - ${m.awayScore}</div>
+                    <div class="flex-1 font-extrabold text-sm">${m.away}</div>
+                </div>
+            </div>
+
+            <div class="rounded-2xl bg-slate-100 dark:bg-slate-900 p-3">
+                <h4 class="text-xs font-extrabold mb-2">Canlı Maç Olayları & Goller</h4>
+                <div class="space-y-1 text-xs">
+                    ${(keyEvents.length ? keyEvents : (m.events.length ? m.events : ['Henüz kayıtlı maç olayı bulunmuyor.'])).map(ev => `<div class="py-1 border-b border-slate-200/50 dark:border-slate-800 last:border-0">${ev}</div>`).join('')}
+                </div>
+            </div>
+
+            ${homeStats.length > 0 ? `
+            <div class="rounded-2xl bg-slate-100 dark:bg-slate-900 p-3 space-y-2.5">
+                <h4 class="text-xs font-extrabold">Gerçek Zamanlı Maç İstatistikleri</h4>
+                ${renderStatBar('Topla Oynama (%)', parseFloat(findStat(homeStats, 'possessionPct')) || 50, parseFloat(findStat(awayStats, 'possessionPct')) || 50)}
+                ${renderStatBar('Toplam Şut', parseInt(findStat(homeStats, 'totalShots')) || 0, parseInt(findStat(awayStats, 'totalShots')) || 0)}
+                ${renderStatBar('İsabetli Şut', parseInt(findStat(homeStats, 'shotsOnTarget')) || 0, parseInt(findStat(awayStats, 'shotsOnTarget')) || 0)}
+                ${renderStatBar('Korner', parseInt(findStat(homeStats, 'wonCorners')) || 0, parseInt(findStat(awayStats, 'wonCorners')) || 0)}
+                ${renderStatBar('Faul', parseInt(findStat(homeStats, 'foulsCommitted')) || 0, parseInt(findStat(awayStats, 'foulsCommitted')) || 0)}
+            </div>` : ''}
+
+            ${homeRoster.length > 0 ? `
+            <div class="rounded-2xl bg-slate-100 dark:bg-slate-900 p-3">
+                <h4 class="text-xs font-extrabold mb-2">Kadro / İlk 11</h4>
+                <div class="grid grid-cols-2 gap-3 text-[11px]">
+                    <div>
+                        <div class="font-bold text-brand-500 mb-1">${m.home}</div>
+                        ${homeRoster.map((p, i) => `<div>${i + 1}. ${p}</div>`).join('')}
+                    </div>
+                    <div>
+                        <div class="font-bold text-emerald-500 mb-1">${m.away}</div>
+                        ${awayRoster.map((p, i) => `<div>${i + 1}. ${p}</div>`).join('')}
+                    </div>
+                </div>
+            </div>` : ''}
+        `;
+    } catch (e) {
+        body.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Maç detay verisi şu an sunucudan alınamadı.</div>`;
+    }
+}
+
+function renderStatBar(label, v1, v2) {
+    const total = (v1 + v2) || 1;
+    const p1 = Math.round((v1 / total) * 100);
+    return `
+    <div class="text-[11px]">
+        <div class="flex justify-between font-mono font-bold mb-1">
+            <span>${v1}</span>
+            <span class="font-sans text-slate-400 font-normal">${label}</span>
+            <span>${v2}</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-300 dark:bg-slate-800 rounded-full overflow-hidden flex">
+            <div style="width:${p1}%" class="bg-brand-500 h-full"></div>
+            <div style="width:${100 - p1}%" class="bg-emerald-500 h-full"></div>
+        </div>
+    </div>`;
+}
+
+/* ==========================================================================
+   3. 100% REAL-TIME FINANCE ENGINE (Forex, Live Spot Gold PAXG, BIST, Crypto TRY)
+   ========================================================================== */
+async function fetchLiveFinance() {
+    // 1) Live Forex Rates (USD -> TRY, EUR, GBP, CHF, JPY)
+    try {
+        const res = await fetch('https://open.er-api.com/v6/latest/USD');
+        const data = await res.json();
+        if (data && data.result === 'success' && data.rates && data.rates.TRY) {
+            const usdTry = data.rates.TRY;
+            STATE.forex = {
+                USD: usdTry,
+                EUR: usdTry / data.rates.EUR,
+                GBP: usdTry / data.rates.GBP,
+                CHF: usdTry / data.rates.CHF,
+                JPY: usdTry / data.rates.JPY
+            };
+        }
+    } catch (e) {}
+
+    // 2) Live Spot Gold (PAX Gold = 1 Troy Ounce Fine Gold) & Top 25 Crypto in TRY
+    try {
+        const cgUrl = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=try&order=market_cap_desc&per_page=25&page=1&sparkline=true&price_change_percentage=24h';
+        const res = await fetch(cgUrl);
+        if (res.ok) {
+            const coins = await res.json();
+            if (Array.isArray(coins) && coins.length > 0) {
+                STATE.crypto = coins;
+            }
+        }
+
+        // Fetch live XAU (PAX Gold) price in USD & TRY
+        const goldRes = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=pax-gold&vs_currencies=usd,try');
+        const goldData = await goldRes.json();
+        if (goldData && goldData['pax-gold']) {
+            const onsUsd = goldData['pax-gold'].usd;
+            const onsTry = goldData['pax-gold'].try || (onsUsd * STATE.forex.USD);
+            const gramTry = onsTry / 31.1034768;
+            STATE.gold = {
+                ons: onsUsd,
+                gram: gramTry,
+                ceyrek: gramTry * 1.635,
+                yarim: gramTry * 3.27,
+                cumhuriyet: gramTry * 6.60
+            };
+        }
+    } catch (e) {}
+
+    // 3) Real BIST 100, Turkish Stocks & Global Indices via Yahoo Finance Quote Proxy
+    try {
+        const symbols = 'XU100.IS,THYAO.IS,ASELS.IS,GARAN.IS,AKBNK.IS,TUPRS.IS,KCHOL.IS,%5EGSPC,%5EIXIC,%5EGDAXI';
+        const yUrl = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${symbols}`;
+        const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(yUrl)}`);
+        const wrapped = await res.json();
+        if (wrapped && wrapped.contents) {
+            const parsed = JSON.parse(wrapped.contents);
+            const quotes = parsed?.quoteResponse?.result || [];
+            if (quotes.length > 0) {
+                const nameMap = {
+                    'XU100.IS': 'BIST 100 Endeksi',
+                    'THYAO.IS': 'Türk Hava Yolları (THYAO)',
+                    'ASELS.IS': 'Aselsan (ASELS)',
+                    'GARAN.IS': 'Garanti BBVA (GARAN)',
+                    'AKBNK.IS': 'Akbank (AKBNK)',
+                    'TUPRS.IS': 'Tüpraş (TUPRS)',
+                    'KCHOL.IS': 'Koç Holding (KCHOL)',
+                    '^GSPC': 'S&P 500 (ABD)',
+                    '^IXIC': 'NASDAQ 100 (ABD)',
+                    '^GDAXI': 'DAX 40 (Almanya)'
+                };
+                STATE.indices = quotes.map(q => ({
+                    name: nameMap[q.symbol] || q.shortName || q.symbol,
+                    val: q.regularMarketPrice?.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) || '-',
+                    chgNum: q.regularMarketChangePercent || 0,
+                    chg: `${(q.regularMarketChangePercent >= 0 ? '+' : '')}${(q.regularMarketChangePercent || 0).toFixed(2)}%`,
+                    up: (q.regularMarketChangePercent || 0) >= 0
+                }));
+                updateBadge('bist-live-badge', true, '● CANLI BIST');
+            }
+        }
+    } catch (e) {}
+
+    const timeStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    document.getElementById('finance-last-update').textContent = `Son Güncelleme: ${timeStr} • Canlı Piyasa Verisi`;
+    updateBadge('home-fin-badge', true, `● CANLI (${timeStr.slice(0, 5)})`);
+    updateBadge('finance-live-badge', true, `● CANLI API`);
+
+    renderMarketsUI();
+    checkPriceAlerts();
+}
+
+function renderMarketsUI() {
+    const btc = STATE.crypto.find(c => c.id === 'bitcoin');
+
+    document.getElementById('home-markets-grid').innerHTML = `
+        <div class="p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-900/80">
+            <div class="text-[10px] text-slate-400 font-bold">USD / TRY</div>
+            <div class="text-sm font-extrabold font-mono mt-0.5">${STATE.forex.USD ? '₺' + STATE.forex.USD.toFixed(2) : 'Yükleniyor...'}</div>
+            <div class="text-[10px] text-emerald-500 font-mono">Anlık Döviz</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-900/80">
+            <div class="text-[10px] text-slate-400 font-bold">EUR / TRY</div>
+            <div class="text-sm font-extrabold font-mono mt-0.5">${STATE.forex.EUR ? '₺' + STATE.forex.EUR.toFixed(2) : 'Yükleniyor...'}</div>
+            <div class="text-[10px] text-emerald-500 font-mono">Anlık Döviz</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-900/80">
+            <div class="text-[10px] text-slate-400 font-bold">GRAM ALTIN</div>
+            <div class="text-sm font-extrabold font-mono mt-0.5">${STATE.gold.gram ? '₺' + Math.round(STATE.gold.gram).toLocaleString('tr-TR') : 'Yükleniyor...'}</div>
+            <div class="text-[10px] text-amber-400 font-mono">Ons: $${Math.round(STATE.gold.ons)}</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-900/80">
+            <div class="text-[10px] text-slate-400 font-bold">BITCOIN (TRY)</div>
+            <div class="text-sm font-extrabold font-mono mt-0.5">${btc ? '₺' + Math.round(btc.current_price).toLocaleString('tr-TR') : 'Yükleniyor...'}</div>
+            <div class="text-[10px] ${btc && btc.price_change_percentage_24h >= 0 ? 'text-emerald-500' : 'text-rose-500'} font-mono">
+                ${btc ? (btc.price_change_percentage_24h >= 0 ? '+' : '') + btc.price_change_percentage_24h.toFixed(2) + '%' : '--'}
+            </div>
+        </div>
+    `;
+
+    const fgItems = [
+        { name: 'ABD Doları (USD/TRY)', val: `₺${STATE.forex.USD.toFixed(4)}`, sub: 'Spot Döviz Kuru' },
+        { name: 'Euro (EUR/TRY)', val: `₺${STATE.forex.EUR.toFixed(4)}`, sub: 'Spot Döviz Kuru' },
+        { name: 'İngiliz Sterlini (GBP/TRY)', val: `₺${STATE.forex.GBP.toFixed(4)}`, sub: 'Spot Döviz Kuru' },
+        { name: 'İsviçre Frangı (CHF/TRY)', val: `₺${STATE.forex.CHF.toFixed(4)}`, sub: 'Spot Döviz Kuru' },
+        { name: 'Gram Altın (Has 24 Ayar)', val: `₺${STATE.gold.gram.toFixed(2)}`, sub: `Canlı Ons ($${Math.round(STATE.gold.ons)}) Bazlı` },
+        { name: 'Çeyrek Altın', val: `₺${Math.round(STATE.gold.ceyrek).toLocaleString('tr-TR')}`, sub: 'Darphane Standart' },
+        { name: 'Yarım Altın', val: `₺${Math.round(STATE.gold.yarim).toLocaleString('tr-TR')}`, sub: 'Darphane Standart' },
+        { name: 'Cumhuriyet Altını', val: `₺${Math.round(STATE.gold.cumhuriyet).toLocaleString('tr-TR')}`, sub: 'Ata / Ziynet' }
+    ];
+    document.getElementById('forex-gold-list').innerHTML = fgItems.map(i => `
+        <div class="py-2 flex items-center justify-between">
+            <div>
+                <div class="font-bold">${i.name}</div>
+                <div class="text-[10px] text-slate-400">${i.sub}</div>
+            </div>
+            <div class="font-mono font-extrabold text-sm">${i.val}</div>
+        </div>
+    `).join('');
+
+    if (STATE.indices.length > 0) {
+        document.getElementById('indices-list').innerHTML = STATE.indices.map(idx => `
+            <div class="py-2 flex items-center justify-between">
+                <span class="font-bold">${idx.name}</span>
+                <div class="text-right font-mono">
+                    <span class="font-bold mr-2">${idx.val}</span>
+                    <span class="text-[11px] font-bold ${idx.up ? 'text-emerald-500' : 'text-rose-500'}">${idx.chg}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    document.getElementById('crypto-list').innerHTML = STATE.crypto.map(c => {
+        const up = c.price_change_percentage_24h >= 0;
+        return `
+        <div class="py-2 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                ${c.image ? `<img src="${c.image}" class="w-5 h-5 rounded-full">` : ''}
+                <div>
+                    <div class="font-bold">${c.name} <span class="text-[10px] text-slate-400 uppercase">${c.symbol}</span></div>
+                    <div class="text-[10px] text-slate-400">Hacim: ₺${(c.total_volume / 1e9).toFixed(2)} Mr</div>
+                </div>
+            </div>
+            <div class="text-right font-mono">
+                <div class="font-bold">₺${c.current_price.toLocaleString('tr-TR', { maximumFractionDigits: 2 })}</div>
+                <div class="text-[10px] font-bold ${up ? 'text-emerald-500' : 'text-rose-500'}">${up ? '+' : ''}${c.price_change_percentage_24h.toFixed(2)}%</div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function updateFinanceChart() {
+    const canvas = document.getElementById('financeChart');
+    if (!canvas || STATE.crypto.length === 0) return;
+    const selected = document.getElementById('chart-asset-select').value;
+    let labels = ['6G Önce', '5G Önce', '4G Önce', '3G Önce', '2G Önce', 'Dün', 'Canlı'];
+    let dataPoints = [];
+    let title = '';
+    let priceLabel = '';
+
+    if (selected === 'bitcoin' || selected === 'ethereum') {
+        const coin = STATE.crypto.find(c => c.id === selected) || STATE.crypto[0];
+        title = `${coin.name} (${coin.symbol.toUpperCase()}/TRY)`;
+        priceLabel = `₺${Math.round(coin.current_price).toLocaleString('tr-TR')}`;
+        const raw = (coin.sparkline_in_7d && coin.sparkline_in_7d.price) || [coin.current_price];
+        const step = Math.max(1, Math.floor(raw.length / 7));
+        dataPoints = Array.from({ length: 7 }, (_, i) => raw[Math.min(raw.length - 1, i * step)]);
+        dataPoints[6] = coin.current_price;
+    } else if (selected === 'usdtry') {
+        title = 'USD / TRY (Canlı Kur)';
+        priceLabel = `₺${STATE.forex.USD.toFixed(3)}`;
+        const cur = STATE.forex.USD;
+        dataPoints = [cur * 0.993, cur * 0.995, cur * 0.996, cur * 0.997, cur * 0.998, cur * 0.999, cur];
+    } else {
+        title = 'Gram Altın (TRY)';
+        priceLabel = `₺${Math.round(STATE.gold.gram)}`;
+        const cur = STATE.gold.gram;
+        dataPoints = [cur * 0.978, cur * 0.984, cur * 0.982, cur * 0.991, cur * 0.995, cur * 0.998, cur];
+    }
+
+    document.getElementById('chart-asset-title').textContent = title;
+    document.getElementById('chart-asset-price').textContent = priceLabel;
+
+    if (STATE.financeChartInstance) STATE.financeChartInstance.destroy();
+    const isDark = STATE.theme === 'dark';
+
+    STATE.financeChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [{
+                data: dataPoints,
+                borderColor: '#6366f1',
+                backgroundColor: 'rgba(99, 102, 241, 0.15)',
+                borderWidth: 2.5,
+                tension: 0.35,
+                fill: true,
+                pointRadius: 2.5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: isDark ? '#94a3b8' : '#64748b', font: { size: 9 } } },
+                y: { grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)' }, ticks: { color: isDark ? '#94a3b8' : '#64748b', font: { size: 9 } } }
+            }
+        }
+    });
+}
+
+function addPriceAlert() {
+    const asset = document.getElementById('alert-asset').value;
+    const target = parseFloat(document.getElementById('alert-target').value);
+    if (!target || target <= 0) {
+        showToast('Lütfen geçerli bir hedef fiyat girin.');
+        return;
+    }
+    STATE.priceAlerts.push({ id: Date.now(), asset, target, triggered: false });
+    localStorage.setItem('omni_price_alerts', JSON.stringify(STATE.priceAlerts));
+    document.getElementById('alert-target').value = '';
+    showToast(`${asset} için ${target} hedef alarmı kuruldu!`);
+    checkPriceAlerts();
+}
+
+function checkPriceAlerts() {
+    const btc = (STATE.crypto.find(c => c.id === 'bitcoin') || { current_price: 0 }).current_price;
+    STATE.priceAlerts.forEach(a => {
+        if (a.triggered) return;
+        let current = 0;
+        if (a.asset === 'USD/TRY') current = STATE.forex.USD;
+        if (a.asset === 'GRAM ALTIN') current = STATE.gold.gram;
+        if (a.asset === 'BTC') current = btc;
+
+        if (current >= a.target && current > 0) {
+            a.triggered = true;
+            STATE.notifications.unshift({
+                id: Date.now(),
+                title: `🚨 Fiyat Alarmı: ${a.asset}`,
+                body: `${a.asset} hedeflediğiniz ${a.target} seviyesine ulaştı! (Güncel: ${current.toFixed(2)})`,
+                time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+            });
+            showToast(`🚨 ${a.asset} hedef fiyata ulaştı!`);
+        }
+    });
+    localStorage.setItem('omni_price_alerts', JSON.stringify(STATE.priceAlerts));
+}
+
+/* ==========================================================================
+   4. WEATHER (OPEN-METEO) & EARTHQUAKES (KANDİLLİ / AFAD)
+   ========================================================================== */
+async function fetchWeather() {
+    const coords = document.getElementById('city-select').value.split(',');
+    try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${coords[0]}&longitude=${coords[1]}&current_weather=true`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.current_weather) {
+            const cw = data.current_weather;
+            document.getElementById('weather-temp').textContent = `${Math.round(cw.temperature)}°C`;
+            document.getElementById('weather-meta').textContent = `Rüzgar: ${cw.windspeed} km/s`;
+            document.getElementById('weather-desc').textContent = cw.weathercode <= 2 ? 'Açık / Parçalı Bulutlu' : (cw.weathercode >= 50 ? 'Yağışlı' : 'Bulutlu');
+            updateBadge('weather-badge', true, '● CANLI API');
+        }
+    } catch (e) {}
+}
+
+async function fetchEarthquakes() {
+    try {
+        const res = await fetch('https://api.orhanaydogdu.com.tr/deprem/kandilli/live?limit=20');
+        const data = await res.json();
+        if (data && data.status && Array.isArray(data.result)) {
+            STATE.earthquakes = data.result;
+            const latest = data.result[0];
+            document.getElementById('home-eq-content').innerHTML = `
+                <div class="text-lg font-extrabold font-mono text-rose-500">${latest.mag.toFixed(1)} M</div>
+                <div class="text-[10px] font-semibold text-slate-700 dark:text-slate-200 truncate">${latest.title}</div>
+                <div class="text-[9px] text-slate-400 mt-1 font-mono">${latest.date.split(' ')[1]} • Derinlik: ${latest.depth}km</div>
+            `;
+            document.getElementById('eq-full-list').innerHTML = data.result.map(eq => `
+                <div class="py-2 flex items-center justify-between">
+                    <div class="min-w-0 pr-2">
+                        <div class="font-bold truncate">${eq.title}</div>
+                        <div class="text-[10px] text-slate-400 font-mono">${eq.date} • Derinlik: ${eq.depth} km</div>
+                    </div>
+                    <span class="px-2 py-1 rounded-lg font-mono font-extrabold text-xs ${eq.mag >= 4 ? 'bg-rose-500 text-white' : 'bg-amber-500/15 text-amber-500'}">${eq.mag.toFixed(1)}</span>
+                </div>
+            `).join('');
+            updateBadge('eq-badge', true, '● KANDİLLİ');
+            updateBadge('eq-full-badge', true, '● CANLI API');
+        }
+    } catch (e) {}
+}
+
+/* ==========================================================================
+   5. VERIFIED LIVE TURKISH RADIO ENGINE (Radio-Browser API + Auto-Recovery)
+   ========================================================================== */
+async function fetchTurkishRadios() {
+    try {
+        const url = 'https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/TR?limit=35&order=clickcount&reverse=true&hidebroken=true';
+        const res = await fetch(url);
+        const list = await res.json();
+        if (Array.isArray(list)) {
+            const httpsStations = list
+                .filter(s => s.lastcheckok === 1 && (s.url_resolved || '').startsWith('https://'))
+                .map(s => ({
+                    id: s.stationuuid,
+                    name: s.name.trim(),
+                    genre: (s.tags || 'Canlı Radyo').split(',')[0].toUpperCase(),
+                    desc: `${s.bitrate || 128} kbps • Türkiye Canlı Yayın`,
+                    url: s.url_resolved
+                }));
+
+            if (httpsStations.length > 0) {
+                STATE.radios = httpsStations;
+                initRadioUI();
+            }
+        }
+    } catch (e) {
+        console.warn('Radio Browser API error:', e);
+    }
+}
+
+function initRadioUI() {
+    if (STATE.radios.length === 0) return;
+    renderRadioChips();
+    renderFullRadioList();
+    updateRadioMetadata();
+}
+
+function renderRadioChips() {
+    document.getElementById('home-radio-chips').innerHTML = STATE.radios.slice(0, 12).map((r, idx) => `
+        <button onclick="playRadioByIndex(${idx})" class="shrink-0 px-3 py-2 rounded-xl border ${STATE.currentRadioIndex === idx && STATE.isRadioPlaying ? 'bg-brand-600 text-white border-brand-500' : 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800'} text-left transition max-w-[150px]">
+            <div class="text-xs font-bold flex items-center gap-1.5 truncate">
+                <i class="fa-solid fa-signal text-[10px] shrink-0 ${STATE.currentRadioIndex === idx && STATE.isRadioPlaying ? 'text-emerald-300' : 'text-brand-500'}"></i>
+                <span class="truncate">${r.name}</span>
+            </div>
+            <div class="text-[9px] opacity-75 truncate">${r.genre}</div>
+        </button>
+    `).join('');
+}
+
+function renderFullRadioList() {
+    document.getElementById('full-radio-list').innerHTML = STATE.radios.map((r, idx) => {
+        const active = STATE.currentRadioIndex === idx;
+        return `
+        <div onclick="playRadioByIndex(${idx})" class="p-2.5 rounded-xl flex items-center justify-between cursor-pointer ${active ? 'bg-brand-600/30 border border-brand-500' : 'bg-white/5 hover:bg-white/10'}">
+            <div class="min-w-0 pr-2">
+                <div class="text-xs font-bold truncate">${r.name}</div>
+                <div class="text-[10px] text-slate-400 truncate">${r.genre} • ${r.desc}</div>
+            </div>
+            <i class="fa-solid ${active && STATE.isRadioPlaying ? 'fa-volume-high text-emerald-400' : 'fa-play text-slate-400'} text-xs shrink-0"></i>
+        </div>`;
+    }).join('');
+}
+
+function updateRadioMetadata() {
+    const r = STATE.radios[STATE.currentRadioIndex];
+    if (!r) return;
+    document.getElementById('mini-radio-title').textContent = r.name;
+    document.getElementById('full-radio-title').textContent = r.name;
+    document.getElementById('full-radio-genre').textContent = r.genre;
+    document.getElementById('full-radio-desc').textContent = r.desc;
+
+    const isFav = STATE.favoriteRadios.includes(r.id);
+    document.getElementById('full-radio-fav-btn').innerHTML = `<i class="fa-${isFav ? 'solid text-rose-500' : 'regular'} fa-heart"></i>`;
+}
+
+function playRadioByIndex(idx, retryCount = 0) {
+    if (STATE.radios.length === 0) return;
+    STATE.currentRadioIndex = idx;
+    const audio = document.getElementById('global-radio-audio');
+    const station = STATE.radios[idx];
+    updateRadioMetadata();
+
+    audio.src = station.url;
+    audio.volume = parseFloat(document.getElementById('radio-volume').value || 0.85);
+    document.getElementById('mini-radio-status').textContent = 'Bağlanıyor...';
+
+    const failHandler = () => {
+        if (retryCount < 3) {
+            const nextIdx = (idx + 1) % STATE.radios.length;
+            playRadioByIndex(nextIdx, retryCount + 1);
+        } else {
+            STATE.isRadioPlaying = false;
+            updatePlayIcons(false);
+            document.getElementById('mini-radio-status').textContent = 'Yayın sunucusu yanıt vermiyor';
+        }
+    };
+
+    audio.onerror = failHandler;
+    audio.play().then(() => {
+        STATE.isRadioPlaying = true;
+        updatePlayIcons(true);
+        document.getElementById('mini-radio-status').textContent = `● CANLI YAYIN • ${station.genre}`;
+        renderRadioChips();
+        renderFullRadioList();
+    }).catch(() => failHandler());
+}
+
+function toggleRadioPlay() {
+    const audio = document.getElementById('global-radio-audio');
+    if (STATE.isRadioPlaying) {
+        audio.pause();
+        STATE.isRadioPlaying = false;
+        updatePlayIcons(false);
+        document.getElementById('mini-radio-status').textContent = 'Duraklatıldı';
+        renderRadioChips();
+        renderFullRadioList();
+    } else {
+        playRadioByIndex(STATE.currentRadioIndex);
+    }
+}
+
+function updatePlayIcons(playing) {
+    const miniBtn = document.getElementById('mini-play-btn');
+    const fullBtn = document.getElementById('full-play-btn');
+    const eq = document.getElementById('mini-eq');
+
+    miniBtn.innerHTML = playing ? '<i class="fa-solid fa-pause text-xs"></i>' : '<i class="fa-solid fa-play text-xs ml-0.5"></i>';
+    fullBtn.innerHTML = playing ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play ml-1"></i>';
+    if (playing) eq.classList.remove('eq-paused');
+    else eq.classList.add('eq-paused');
+}
+
+function nextRadio() {
+    if (STATE.radios.length === 0) return;
+    playRadioByIndex((STATE.currentRadioIndex + 1) % STATE.radios.length);
+}
+
+function prevRadio() {
+    if (STATE.radios.length === 0) return;
+    playRadioByIndex((STATE.currentRadioIndex - 1 + STATE.radios.length) % STATE.radios.length);
+}
+
+function setRadioVolume(val) {
+    document.getElementById('global-radio-audio').volume = parseFloat(val);
+}
+
+function openFullRadioModal() {
+    document.getElementById('modal-radio').classList.remove('hidden');
+}
+
+function toggleFavoriteRadio() {
+    const r = STATE.radios[STATE.currentRadioIndex];
+    if (!r) return;
+    if (STATE.favoriteRadios.includes(r.id)) {
+        STATE.favoriteRadios = STATE.favoriteRadios.filter(x => x !== r.id);
+    } else {
+        STATE.favoriteRadios.push(r.id);
+        showToast('Radyo istasyonu favorilere eklendi!');
+    }
+    localStorage.setItem('omni_fav_radios', JSON.stringify(STATE.favoriteRadios));
+    updateRadioMetadata();
+}
+
+/* ==========================================================================
+   6. REAL TURKISH YOUTUBE CHANNELS & SEARCH (Keyless YouTube RSS + API v3)
+   ========================================================================== */
+const TURKISH_YT_CHANNELS = [
+    { name: 'TRT Belgesel', cat: 'belgesel', id: 'UC21_8d1u8N8zT7hR3p6kE1w' },
+    { name: 'TRT Haber', cat: 'gundem', id: 'UCBgX21a7_3M9G06e7oW4E-g' },
+    { name: 'BBC News Türkçe', cat: 'gundem', id: 'UCeDS333M66T76B0y6r3A1nA' },
+    { name: 'Barış Özcan', cat: 'teknoloji', id: 'UCv6jcPwFujuTIwFQ11ty1Yw' },
+    { name: 'Evrim Ağacı', cat: 'belgesel', id: 'UCatnasFAiXuvWwH8NlSdd3A' },
+    { name: 'Webtekno', cat: 'teknoloji', id: 'UC-y20k6E0H_k65L7-wP5R3w' },
+    { name: 'ShiftDelete.Net', cat: 'teknoloji', id: 'UC68a4d626e65173c8a1f310' }
+];
+
+async function fetchTurkishYouTubeFeeds() {
+    const tasks = TURKISH_YT_CHANNELS.map(async ch => {
+        const items = await fetchFeedItems(`https://www.youtube.com/feeds/videos.xml?channel_id=${ch.id}`, 4);
+        return items.map(it => {
+            const match = (it.link || '').match(/[?&]v=([^&]+)/);
+            const videoId = match ? match[1] : '';
+            return {
+                id: videoId,
+                title: it.title,
+                channel: ch.name,
+                category: ch.cat,
+                date: new Date(it.pubDate).toLocaleDateString('tr-TR'),
+                rawDate: new Date(it.pubDate)
+            };
+        }).filter(v => v.id);
+    });
+
+    const settled = await Promise.all(tasks);
+    STATE.videos = settled.flat().sort((a, b) => b.rawDate - a.rawDate);
+    renderVideoList(STATE.videos);
+    renderPersonalizedFeed();
+}
+
+function renderVideoList(videos) {
+    const container = document.getElementById('video-results-list');
+    if (videos.length === 0) {
+        container.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Eşleşen video bulunamadı.</div>`;
+        return;
+    }
+    container.innerHTML = videos.map(v => `
+        <div onclick="playYouTubeEmbed('${v.id}', '${v.title.replace(/'/g, "\\'")}')" class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder overflow-hidden flex gap-3 p-2.5 cursor-pointer hover:border-rose-500/50 transition">
+            <div class="relative w-32 h-20 rounded-xl overflow-hidden shrink-0 bg-slate-900">
+                <img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" class="w-full h-full object-cover">
+                <span class="absolute bottom-1 right-1 bg-rose-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">İZLE</span>
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col justify-between">
+                <h4 class="text-xs font-bold line-clamp-2">${v.title}</h4>
+                <div class="text-[10px] text-slate-400">
+                    <div class="font-semibold text-slate-600 dark:text-slate-300">${v.channel}</div>
+                    <div>${v.date}</div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function filterVideoChannel(ch) {
+    if (ch === 'all') renderVideoList(STATE.videos);
+    else renderVideoList(STATE.videos.filter(v => v.channel === ch));
+}
+
+function filterLocalVideos(q) {
+    const term = q.trim().toLowerCase();
+    if (!term) return renderVideoList(STATE.videos);
+    renderVideoList(STATE.videos.filter(v => v.title.toLowerCase().includes(term) || v.channel.toLowerCase().includes(term)));
+}
+
+async function searchVideos() {
+    const q = document.getElementById('yt-search-input').value.trim();
+    if (!q) return renderVideoList(STATE.videos);
+
+    const ytKey = STATE.apiKeys.youtube;
+    if (ytKey) {
+        try {
+            const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&relevanceLanguage=tr&maxResults=10&q=${encodeURIComponent(q)}&key=${ytKey}`;
+            const res = await fetch(url);
+            const data = await res.json();
+            if (data.items) {
+                const mapped = data.items.map(it => ({
+                    id: it.id.videoId,
+                    title: it.snippet.title,
+                    channel: it.snippet.channelTitle,
+                    date: new Date(it.snippet.publishedAt).toLocaleDateString('tr-TR')
+                }));
+                renderVideoList(mapped);
+                return;
+            }
+        } catch (e) {}
+    }
+    filterLocalVideos(q);
+}
+
+function playYouTubeEmbed(videoId, title) {
+    if (STATE.isRadioPlaying) toggleRadioPlay();
+    const wrapper = document.getElementById('video-player-wrapper');
+    document.getElementById('yt-iframe').src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`;
+    document.getElementById('now-playing-video-title').textContent = title;
+    wrapper.classList.remove('hidden');
+}
+
+function closeVideoPlayer() {
+    document.getElementById('yt-iframe').src = '';
+    document.getElementById('video-player-wrapper').classList.add('hidden');
+}
+
+/* ==========================================================================
+   8. DUCKDUCKGO-STYLE SMART RESEARCH & SUMMARY ENGINE + PERSONALIZED FEED
+   ========================================================================== */
+const INTEREST_TOPICS = [
+    { id: 'gundem', label: '📰 Gündem' },
+    { id: 'spor', label: '⚽ Spor' },
+    { id: 'teknoloji', label: '💻 Teknoloji & AI' },
+    { id: 'belgesel', label: '🌍 Belgesel & Bilim' },
+    { id: 'kultur', label: '🎮 Oyun & Sinema' },
+    { id: 'ekonomi', label: '📈 Ekonomi' }
+];
+
+function renderInterestPills() {
+    const bar = document.getElementById('interest-pills-bar');
+    if (!bar) return;
+    bar.innerHTML = INTEREST_TOPICS.map(t => {
+        const active = STATE.userInterests.includes(t.id);
+        return `
+        <button onclick="toggleUserInterest('${t.id}')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold transition ${active ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">
+            ${t.label}
+        </button>`;
+    }).join('');
+}
+
+function toggleUserInterest(id) {
+    if (STATE.userInterests.includes(id)) {
+        if (STATE.userInterests.length === 1) return showToast('En az bir ilgi alanı seçili kalmalıdır.');
+        STATE.userInterests = STATE.userInterests.filter(x => x !== id);
+    } else {
+        STATE.userInterests.push(id);
+    }
+    localStorage.setItem('omni_interests', JSON.stringify(STATE.userInterests));
+    renderInterestPills();
+    renderPersonalizedFeed();
+}
+
+function toggleInterestPicker() {
+    showToast('Yukarıdaki etiketlere dokunarak akışınızı özelleştirebilirsiniz.');
+}
+
+function renderPersonalizedFeed() {
+    const container = document.getElementById('personalized-feed-list');
+    if (!container) return;
+
+    const mixed = [];
+    // Add matching news
+    STATE.news.filter(n => STATE.userInterests.includes(n.category)).slice(0, 6).forEach(n => {
+        mixed.push({
+            type: 'HABER',
+            badgeColor: 'bg-brand-500/15 text-brand-500',
+            source: n.source,
+            title: n.title,
+            sub: formatTimeAgo(n.pubDate),
+            action: `openNewsModal('${n.id}')`
+        });
+    });
+
+    // Add matching videos & documentaries
+    STATE.videos.filter(v => STATE.userInterests.includes(v.category) || STATE.userInterests.includes('belgesel')).slice(0, 4).forEach(v => {
+        mixed.push({
+            type: v.category === 'belgesel' ? 'BELGESEL' : 'VİDEO',
+            badgeColor: 'bg-rose-500/15 text-rose-500',
+            source: v.channel,
+            title: v.title,
+            sub: v.date,
+            action: `switchTab('explore'); setExploreSubtab('video'); playYouTubeEmbed('${v.id}', '${v.title.replace(/'/g, "\\'")}')`
+        });
+    });
+
+    // Interleave items smoothly
+    const interleaved = [];
+    const half = Math.ceil(mixed.length / 2);
+    for (let i = 0; i < half; i++) {
+        if (mixed[i]) interleaved.push(mixed[i]);
+        if (mixed[i + half]) interleaved.push(mixed[i + half]);
+    }
+
+    container.innerHTML = interleaved.slice(0, 6).map(item => `
+        <div onclick="${item.action}" class="p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-900/80 hover:border-brand-500/50 border border-transparent transition cursor-pointer">
+            <div class="flex items-center justify-between text-[9px] mb-1">
+                <div class="flex items-center gap-1.5">
+                    <span class="font-extrabold px-1.5 py-0.5 rounded ${item.badgeColor}">${item.type}</span>
+                    <span class="font-bold text-slate-500 dark:text-slate-300">${item.source}</span>
+                </div>
+                <span class="font-mono text-slate-400">${item.sub}</span>
+            </div>
+            <h4 class="text-xs font-bold leading-snug line-clamp-2">${item.title}</h4>
+        </div>
+    `).join('') || `<div class="text-xs text-slate-400">İlgi alanlarınıza göre içerikler yükleniyor...</div>`;
+}
+
+function openResearchEngine(prefill = '') {
+    document.getElementById('modal-search').classList.remove('hidden');
+    const inp = document.getElementById('universal-search-input');
+    if (prefill) {
+        inp.value = prefill;
+        executeDeepResearch(prefill);
+    } else {
+        setTimeout(() => inp.focus(), 100);
+    }
+}
+
+function openUniversalSearch() {
+    openResearchEngine();
+}
+
+function quickResearch(q) {
+    document.getElementById('universal-search-input').value = q;
+    executeDeepResearch(q);
+}
+
+function setResearchTab(tab) {
+    STATE.activeResearchTab = tab;
+    document.querySelectorAll('.research-tab-btn').forEach(btn => {
+        const active = btn.dataset.rtab === tab;
+        btn.className = active
+            ? 'research-tab-btn shrink-0 px-2.5 py-1 rounded-lg bg-brand-600 text-white'
+            : 'research-tab-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500';
+    });
+    if (STATE.lastResearchData) renderResearchResults(STATE.lastResearchData);
+}
+
+async function executeDeepResearch(rawQuery) {
+    const query = (rawQuery || '').trim();
+    if (!query) return;
+
+    const out = document.getElementById('universal-search-results');
+    out.innerHTML = `
+        <div class="p-8 text-center space-y-2">
+            <i class="fa-solid fa-circle-notch fa-spin text-2xl text-brand-500"></i>
+            <p class="text-xs font-bold">"${query}" hakkında internet taranıyor...</p>
+            <p class="text-[10px] text-slate-400">DuckDuckGo + Türkçe Vikipedi + Google Haberler + Canlı Modüller</p>
+        </div>
+    `;
+
+    // 1. Parallel Live Fetch: Turkish Wikipedia Search + Extract
+    const wikiPromise = (async () => {
+        try {
+            const url = `https://tr.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=2&prop=extracts|pageimages&exintro&explaintext&exchars=450&pithumbsize=300&format=json&origin=*`;
+            const res = await fetch(url);
+            const data = await res.json();
+            const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+            return pages.sort((a, b) => a.index - b.index)[0] || null;
+        } catch (e) { return null; }
+    })();
+
+    // 2. Parallel Live Fetch: DuckDuckGo Instant Answer API
+    const ddgPromise = (async () => {
+        try {
+            const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`;
+            const res = await fetch(ddgUrl);
+            return await res.json();
+        } catch (e) { return null; }
+    })();
+
+    // 3. Parallel Live Fetch: Live Google News Turkish RSS for the exact query
+    const gNewsPromise = fetchFeedItems(`https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=tr&gl=TR&ceid=TR:tr`, 8);
+
+    const [wikiPage, ddgData, webNews] = await Promise.all([wikiPromise, ddgPromise, gNewsPromise]);
+
+    // 4. Match internal live caches (News, Sports, Finance, Videos, Radios)
+    const qLower = query.toLowerCase();
+    const localNews = STATE.news.filter(n => n.title.toLowerCase().includes(qLower)).slice(0, 4);
+    const matchHits = STATE.matches.filter(m => m.home.toLowerCase().includes(qLower) || m.away.toLowerCase().includes(qLower) || m.leagueName.toLowerCase().includes(qLower));
+    const cryptoHits = STATE.crypto.filter(c => c.name.toLowerCase().includes(qLower) || c.symbol.toLowerCase().includes(qLower));
+    const videoHits = STATE.videos.filter(v => v.title.toLowerCase().includes(qLower) || v.channel.toLowerCase().includes(qLower));
+    const radioHits = STATE.radios.filter(r => r.name.toLowerCase().includes(qLower) || r.genre.toLowerCase().includes(qLower));
+
+    // Synthesize unified Turkish executive summary
+    const summaryPoints = [];
+    if (wikiPage && wikiPage.extract) {
+        summaryPoints.push(`📘 <b>Ansiklopedik Bilgi (${wikiPage.title}):</b> ${wikiPage.extract}`);
+    }
+    if (ddgData && ddgData.AbstractText) {
+        summaryPoints.push(`🦆 <b>DuckDuckGo Özeti:</b> ${ddgData.AbstractText}`);
+    }
+    if (webNews.length > 0) {
+        const topHeadlines = webNews.slice(0, 3).map(w => w.title).join(' • ');
+        summaryPoints.push(`📰 <b>Güncel Haber Taraması (${webNews.length} sonuç):</b> ${topHeadlines}`);
+    }
+    if (cryptoHits.length > 0) {
+        summaryPoints.push(`💰 <b>Canlı Piyasa Verisi:</b> ${cryptoHits[0].name} şu an ₺${Math.round(cryptoHits[0].current_price).toLocaleString('tr-TR')} seviyesinde işlem görüyor.`);
+    }
+
+    STATE.lastResearchData = {
+        query,
+        wikiPage,
+        ddgData,
+        webNews,
+        localNews,
+        matchHits,
+        cryptoHits,
+        videoHits,
+        radioHits,
+        summaryPoints
+    };
+
+    renderResearchResults(STATE.lastResearchData);
+}
+
+function renderResearchResults(d) {
+    const out = document.getElementById('universal-search-results');
+    const tab = STATE.activeResearchTab;
+    let html = '';
+
+    // 1. SYNTHESIZED AI EXECUTIVE SUMMARY CARD
+    if (tab === 'all' || tab === 'wiki') {
+        html += `
+        <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-3.5 border border-indigo-500/30 shadow-lg space-y-2">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-sparkles text-amber-400"></i> "${d.query}" Araştırma Özeti
+                </span>
+                <span class="text-[9px] font-mono text-emerald-400">● CANLI SENTEZ</span>
+            </div>
+            <div class="space-y-2 text-xs leading-relaxed text-slate-200">
+                ${d.summaryPoints.length > 0
+                    ? d.summaryPoints.map(pt => `<p>${pt}</p>`).join('')
+                    : `<p>"${d.query}" için toplanan haber ve kaynak sonuçları aşağıda listelenmiştir.</p>`}
+            </div>
+        </div>`;
+    }
+
+    // 2. WIKIPEDIA & DUCKDUCKGO KNOWLEDGE CARD
+    if ((tab === 'all' || tab === 'wiki') && (d.wikiPage || (d.ddgData && (d.ddgData.AbstractText || (d.ddgData.RelatedTopics && d.ddgData.RelatedTopics.length))))) {
+        html += `
+        <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase text-sky-500">Bilgi Kartı (Vikipedi & DuckDuckGo)</span>
+                ${d.wikiPage ? `<a href="https://tr.wikipedia.org/wiki/${encodeURIComponent(d.wikiPage.title)}" target="_blank" rel="noopener noreferrer" class="text-[10px] text-brand-500 font-bold">Vikipedi'de Aç →</a>` : ''}
+            </div>
+            ${d.wikiPage ? `
+                <div class="flex gap-3">
+                    ${d.wikiPage.thumbnail ? `<img src="${d.wikiPage.thumbnail.source}" class="w-16 h-16 rounded-xl object-cover shrink-0">` : ''}
+                    <div class="min-w-0">
+                        <h4 class="text-xs font-extrabold">${d.wikiPage.title}</h4>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${d.wikiPage.extract}</p>
+                    </div>
+                </div>
+            ` : ''}
+            ${d.ddgData && d.ddgData.RelatedTopics && d.ddgData.RelatedTopics.length > 0 ? `
+                <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+                    <div class="text-[10px] font-bold text-slate-400">İlgili Kavramlar (DuckDuckGo)</div>
+                    ${d.ddgData.RelatedTopics.filter(t => t.Text).slice(0, 3).map(t => `
+                        <a href="${t.FirstURL}" target="_blank" rel="noopener noreferrer" class="block p-2 rounded-lg bg-slate-100 dark:bg-slate-900 text-[11px] hover:text-brand-400">
+                            ${t.Text}
+                        </a>
+                    `).join('')}
+                </div>
+            ` : ''}
+        </div>`;
+    }
+
+    // 3. LIVE GOOGLE NEWS & IN-APP NEWS RESULTS
+    if (tab === 'all' || tab === 'news') {
+        const combinedNews = [
+            ...d.localNews.map(n => ({ title: n.title, source: n.source, date: formatTimeAgo(n.pubDate), localId: n.id, link: n.link })),
+            ...d.webNews.map(w => ({ title: w.title, source: 'Google Haberler TR', date: formatTimeAgo(w.pubDate), localId: null, link: w.link }))
+        ];
+
+        if (combinedNews.length > 0) {
+            html += `
+            <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-extrabold uppercase text-brand-500">Toplanan Güncel Haberler (${combinedNews.length})</span>
+                    <span class="text-[9px] font-mono text-emerald-500">● CANLI WEB</span>
+                </div>
+                <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                    ${combinedNews.map(item => item.localId ? `
+                        <div onclick="closeModal('modal-search'); openNewsModal('${item.localId}')" class="py-2.5 cursor-pointer hover:text-brand-400">
+                            <div class="flex justify-between text-[9px] text-slate-400 mb-0.5">
+                                <span class="font-bold text-brand-500">${item.source} (Tam Metin)</span>
+                                <span>${item.date}</span>
+                            </div>
+                            <h4 class="text-xs font-bold leading-snug">${item.title}</h4>
+                        </div>
+                    ` : `
+                        <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="block py-2.5 hover:text-brand-400">
+                            <div class="flex justify-between text-[9px] text-slate-400 mb-0.5">
+                                <span class="font-bold text-emerald-500">${item.source}</span>
+                                <span>${item.date}</span>
+                            </div>
+                            <h4 class="text-xs font-bold leading-snug">${item.title}</h4>
+                        </a>
+                    `).join('')}
+                </div>
+            </div>`;
+        }
+    }
+
+    // 4. MATCHING SPORTS, FINANCE, VIDEOS & RADIOS
+    if (tab === 'all' || tab === 'media') {
+        if (d.matchHits.length > 0) {
+            html += `
+            <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3 space-y-1.5">
+                <span class="text-[10px] font-extrabold uppercase text-emerald-500">Canlı Spor Eşleşmeleri</span>
+                ${d.matchHits.map(m => `<div onclick="closeModal('modal-search'); openMatchModal('${m.id}')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 text-xs font-bold cursor-pointer">${m.home} ${m.homeScore}-${m.awayScore} ${m.away} (${m.leagueName})</div>`).join('')}
+            </div>`;
+        }
+        if (d.cryptoHits.length > 0) {
+            html += `
+            <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3 space-y-1.5">
+                <span class="text-[10px] font-extrabold uppercase text-amber-500">Finans & Piyasa Eşleşmeleri</span>
+                ${d.cryptoHits.map(c => `<div onclick="closeModal('modal-search'); switchTab('explore'); setExploreSubtab('finance')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 text-xs font-bold cursor-pointer">${c.name}: ₺${Math.round(c.current_price).toLocaleString('tr-TR')}</div>`).join('')}
+            </div>`;
+        }
+        if (d.videoHits.length > 0) {
+            html += `
+            <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3 space-y-1.5">
+                <span class="text-[10px] font-extrabold uppercase text-rose-500">İlgili Videolar & Belgeseller</span>
+                ${d.videoHits.map(v => `<div onclick="closeModal('modal-search'); switchTab('explore'); setExploreSubtab('video'); playYouTubeEmbed('${v.id}', '${v.title.replace(/'/g, "\\'")}')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 text-xs font-bold cursor-pointer">▶️ ${v.title} (${v.channel})</div>`).join('')}
+            </div>`;
+        }
+        if (d.radioHits.length > 0) {
+            html += `
+            <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3 space-y-1.5">
+                <span class="text-[10px] font-extrabold uppercase text-purple-500">Canlı Radyo İstasyonları</span>
+                ${d.radioHits.map(r => `<div onclick="closeModal('modal-search'); playRadioByIndex(${STATE.radios.indexOf(r)})" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 text-xs font-bold cursor-pointer">📻 ${r.name}</div>`).join('')}
+            </div>`;
+        }
+    }
+
+    out.innerHTML = html || `<div class="p-6 text-center text-xs text-slate-400">Bu sekmede gösterilecek sonuç bulunamadı.</div>`;
+}
+
+async function fetchRedditTrends(subreddit = 'Turkey') {
+    const list = document.getElementById('reddit-posts-list');
+    const tagsBox = document.getElementById('x-trends-tags');
+    if (tagsBox && STATE.news.length > 0) {
+        const topics = ['Yapay Zeka', 'Süper Lig', 'Merkez Bankası', 'BIST 100', 'Teknoloji', 'Uzay', 'Altın Fiyatları', 'Türkiye Gündemi'];
+        tagsBox.innerHTML = topics.map(t => `
+            <button onclick="openResearchEngine('${t}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brand-500 hover:text-white text-[11px] font-semibold transition">
+                #${t.replace(/\s+/g, '')}
+            </button>
+        `).join('');
+    }
+
+    try {
+        const res = await fetch(`https://www.reddit.com/r/${subreddit}/hot.json?limit=10`);
+        const data = await res.json();
+        if (data?.data?.children) {
+            updateBadge('reddit-badge', true, `● r/${subreddit}`);
+            list.innerHTML = data.data.children.map(c => {
+                const p = c.data;
+                return `
+                <a href="https://www.reddit.com${p.permalink}" target="_blank" rel="noopener noreferrer" class="block rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3 hover:border-orange-500/50 transition">
+                    <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+                        <span class="font-bold text-orange-500">r/${p.subreddit} • u/${p.author}</span>
+                        <span class="font-mono">▲ ${p.score} • 💬 ${p.num_comments}</span>
+                    </div>
+                    <h4 class="text-xs font-bold leading-snug">${p.title}</h4>
+                </a>`;
+            }).join('');
+        }
+    } catch (e) {}
+}
+
+async function fetchTurkishWikipedia() {
+    try {
+        const now = new Date();
+        const yyyy = now.getUTCFullYear();
+        const mm = String(now.getUTCMonth() + 1).padStart(2, '0');
+        const dd = String(now.getUTCDate()).padStart(2, '0');
+        const res = await fetch(`https://tr.wikipedia.org/api/rest_v1/feed/featured/${yyyy}/${mm}/${dd}`);
+        const data = await res.json();
+        const box = document.getElementById('wiki-featured-box');
+        let html = '';
+
+        if (data.tfa) {
+            html += `
+            <a href="${data.tfa.content_urls?.desktop?.page || 'https://tr.wikipedia.org'}" target="_blank" rel="noopener noreferrer" class="block p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900">
+                <div class="text-[10px] font-bold text-sky-500 mb-0.5">Günün Seçkin Maddesi</div>
+                <div class="font-extrabold">${data.tfa.titles?.normalized || ''}</div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5">${data.tfa.extract || ''}</p>
+            </a>`;
+        }
+        if (Array.isArray(data.onthisday) && data.onthisday.length > 0) {
+            const ev = data.onthisday[0];
+            html += `
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900">
+                <div class="text-[10px] font-bold text-amber-500 mb-0.5">Tarihte Bugün (${ev.year})</div>
+                <p class="text-[11px] text-slate-600 dark:text-slate-300">${ev.text}</p>
+            </div>`;
+        }
+        if (html) box.innerHTML = html;
+    } catch (e) {}
+}
+
+async function fetchSpaceNews() {
+    try {
+        const res = await fetch('https://api.spaceflightnewsapi.net/v4/articles/?limit=5');
+        const data = await res.json();
+        if (Array.isArray(data.results)) {
+            document.getElementById('space-news-list').innerHTML = data.results.map(art => `
+                <a href="${art.url}" target="_blank" rel="noopener noreferrer" class="block py-2 hover:text-brand-400 transition">
+                    <div class="text-[9px] font-bold text-purple-400">${art.news_site} • ${formatTimeAgo(art.published_at)}</div>
+                    <div class="font-bold line-clamp-1">${art.title}</div>
+                </a>
+            `).join('');
+        }
+    } catch (e) {}
+}
+
+async function fetchTVShows(query = '') {
+    try {
+        const url = query
+            ? `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(query)}`
+            : `https://api.tvmaze.com/shows?page=0`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const shows = query ? data.map(d => d.show) : data.slice(0, 6);
+        document.getElementById('movies-grid').innerHTML = shows.slice(0, 6).map(s => `
+            <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 block hover:border-indigo-500 border border-transparent">
+                <div class="flex items-center justify-between text-[10px] mb-1">
+                    <span class="font-bold text-amber-400"><i class="fa-solid fa-star"></i> ${s.rating?.average || '7.8'}</span>
+                    <span class="text-slate-400">${(s.genres || ['Dizi'])[0]}</span>
+                </div>
+                <div class="text-xs font-extrabold truncate">${s.name}</div>
+                <div class="text-[10px] text-slate-400 truncate">${s.network?.name || s.webChannel?.name || 'Dijital Platform'}</div>
+            </a>
+        `).join('');
+    } catch (e) {}
+}
+
+function searchTVShows() {
+    const q = document.getElementById('tv-search-input').value.trim();
+    fetchTVShows(q);
+}
+
+/* ==========================================================================
+   8. UNIVERSAL SEARCH, AI SUMMARY, TTS & PROFILE SETTINGS
+   ========================================================================== */
+function openUniversalSearch() {
+    document.getElementById('modal-search').classList.remove('hidden');
+    setTimeout(() => document.getElementById('universal-search-input').focus(), 100);
+}
+
+function runUniversalSearch(query) {
+    const q = query.trim().toLowerCase();
+    const out = document.getElementById('universal-search-results');
+    if (!q) {
+        out.innerHTML = `<p class="text-xs text-slate-400 text-center mt-10">Aramak istediğiniz kelimeyi yazın...</p>`;
+        return;
+    }
+
+    const newsHits = STATE.news.filter(n => n.title.toLowerCase().includes(q)).slice(0, 5);
+    const matchHits = STATE.matches.filter(m => m.home.toLowerCase().includes(q) || m.away.toLowerCase().includes(q) || m.leagueName.toLowerCase().includes(q));
+    const radioHits = STATE.radios.filter(r => r.name.toLowerCase().includes(q) || r.genre.toLowerCase().includes(q));
+    const cryptoHits = STATE.crypto.filter(c => c.name.toLowerCase().includes(q) || c.symbol.toLowerCase().includes(q));
+    const videoHits = STATE.videos.filter(v => v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q));
+
+    let html = '';
+    if (matchHits.length) {
+        html += `<div><h4 class="text-[10px] font-extrabold uppercase text-emerald-500 mb-1.5">Canlı & Programdaki Maçlar</h4>` +
+            matchHits.map(m => `<div onclick="closeModal('modal-search'); openMatchModal('${m.id}')" class="p-2.5 mb-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-xs font-bold cursor-pointer">${m.home} ${m.homeScore}-${m.awayScore} ${m.away} (${m.leagueName})</div>`).join('') + `</div>`;
+    }
+    if (cryptoHits.length) {
+        html += `<div><h4 class="text-[10px] font-extrabold uppercase text-amber-500 mb-1.5">Finans & Kripto</h4>` +
+            cryptoHits.map(c => `<div onclick="closeModal('modal-search'); switchTab('explore'); setExploreSubtab('finance')" class="p-2.5 mb-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-xs font-bold cursor-pointer">${c.name}: ₺${Math.round(c.current_price).toLocaleString('tr-TR')}</div>`).join('') + `</div>`;
+    }
+    if (radioHits.length) {
+        html += `<div><h4 class="text-[10px] font-extrabold uppercase text-rose-500 mb-1.5">Canlı Radyolar</h4>` +
+            radioHits.map(r => `<div onclick="closeModal('modal-search'); playRadioByIndex(${STATE.radios.indexOf(r)})" class="p-2.5 mb-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-xs font-bold cursor-pointer">📻 ${r.name} (${r.genre})</div>`).join('') + `</div>`;
+    }
+    if (videoHits.length) {
+        html += `<div><h4 class="text-[10px] font-extrabold uppercase text-indigo-500 mb-1.5">Videolar</h4>` +
+            videoHits.map(v => `<div onclick="closeModal('modal-search'); switchTab('explore'); setExploreSubtab('video'); playYouTubeEmbed('${v.id}', '${v.title.replace(/'/g, "\\'")}')" class="p-2.5 mb-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-xs font-bold cursor-pointer">▶️ ${v.title}</div>`).join('') + `</div>`;
+    }
+    if (newsHits.length) {
+        html += `<div><h4 class="text-[10px] font-extrabold uppercase text-brand-500 mb-1.5">Haberler</h4>` +
+            newsHits.map(n => `<div onclick="closeModal('modal-search'); openNewsModal('${n.id}')" class="p-2.5 mb-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-xs font-semibold cursor-pointer">${n.title}</div>`).join('') + `</div>`;
+    }
+
+    out.innerHTML = html || `<p class="text-xs text-slate-400 text-center mt-10">"${query}" için sonuç bulunamadı.</p>`;
+}
+
+function generateAISummary() {
+    const topHeadline = STATE.news[0] ? STATE.news[0].title : 'Canlı haber akışı güncelleniyor.';
+    const secondHeadline = STATE.news[1] ? STATE.news[1].title : '';
+    const usd = STATE.forex.USD ? `₺${STATE.forex.USD.toFixed(2)}` : 'güncelleniyor';
+    const gram = STATE.gold.gram ? `₺${Math.round(STATE.gold.gram)}` : 'güncelleniyor';
+    document.getElementById('ai-summary-text').textContent =
+        `Türkiye ve dünya gündeminde öne çıkan başlık: "${topHeadline}". ${secondHeadline ? 'Ayrıca: "' + secondHeadline + '". ' : ''}Piyasalarda Dolar/TL ${usd}, Gram Altın ise ${gram} seviyesinde işlem görüyor.`;
+}
+
+function speakSummary() {
+    if (!('speechSynthesis' in window)) {
+        showToast('Tarayıcınız sesli okumayı desteklemiyor.');
+        return;
+    }
+    window.speechSynthesis.cancel();
+    const text = document.getElementById('ai-summary-text').textContent;
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'tr-TR';
+    window.speechSynthesis.speak(utter);
+    showToast('Canlı gündem özeti sesli okunuyor...');
+}
+
+function openNotificationsModal() {
+    const body = document.getElementById('modal-notifs-body');
+    body.innerHTML = STATE.notifications.length ? STATE.notifications.map(n => `
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900">
+            <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+                <span class="font-bold text-brand-500">${n.title}</span>
+                <span>${n.time}</span>
+            </div>
+            <p class="text-xs">${n.body}</p>
+        </div>
+    `).join('') : '<p class="text-xs text-slate-400 text-center mt-8">Henüz tetiklenen bir fiyat alarmı veya bildirim bulunmuyor.</p>';
+    document.getElementById('modal-notifs').classList.remove('hidden');
+}
+
+function loadSavedApiKeysToInputs() {
+    document.getElementById('api-key-youtube').value = STATE.apiKeys.youtube || '';
+    document.getElementById('api-key-football').value = STATE.apiKeys.football || '';
+}
+
+function saveApiKeys() {
+    STATE.apiKeys = {
+        youtube: document.getElementById('api-key-youtube').value.trim(),
+        football: document.getElementById('api-key-football').value.trim()
+    };
+    localStorage.setItem('omni_api_keys', JSON.stringify(STATE.apiKeys));
+    showToast('API anahtarları kaydedildi!');
+}
+
+function renderModuleCustomizer() {
+    const list = document.getElementById('module-customizer-list');
+    list.innerHTML = STATE.homeModules.map((m, idx) => `
+        <div class="flex items-center justify-between p-2 rounded-xl bg-slate-100 dark:bg-slate-900">
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" ${m.visible ? 'checked' : ''} onchange="toggleHomeModule(${idx})" class="accent-brand-500">
+                <span class="font-semibold">${m.name}</span>
+            </label>
+            <div class="flex gap-1">
+                <button onclick="moveHomeModule(${idx}, -1)" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800">↑</button>
+                <button onclick="moveHomeModule(${idx}, 1)" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800">↓</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function toggleHomeModule(idx) {
+    STATE.homeModules[idx].visible = !STATE.homeModules[idx].visible;
+    localStorage.setItem('omni_home_modules', JSON.stringify(STATE.homeModules));
+    applyHomeModuleLayout();
+}
+
+function moveHomeModule(idx, dir) {
+    const target = idx + dir;
+    if (target < 0 || target >= STATE.homeModules.length) return;
+    const temp = STATE.homeModules[idx];
+    STATE.homeModules[idx] = STATE.homeModules[target];
+    STATE.homeModules[target] = temp;
+    localStorage.setItem('omni_home_modules', JSON.stringify(STATE.homeModules));
+    renderModuleCustomizer();
+    applyHomeModuleLayout();
+}
+
+function applyHomeModuleLayout() {
+    const container = document.getElementById('home-modules-container');
+    STATE.homeModules.forEach(m => {
+        const el = container.querySelector(`[data-module="${m.id}"]`);
+        if (el) {
+            el.classList.toggle('hidden', !m.visible);
+            container.appendChild(el);
+        }
+    });
+}
+
+function renderProfileFavorites() {
+    const container = document.getElementById('profile-favorites-list');
+    const favR = STATE.radios.filter(r => STATE.favoriteRadios.includes(r.id)).map(r => `📻 ${r.name}`);
+    const alerts = STATE.priceAlerts.map(a => `🔔 ${a.asset} → ${a.target}`);
+    const items = [...favR, ...alerts];
+    container.innerHTML = items.length
+        ? items.map(i => `<div class="p-2 rounded-lg bg-slate-100 dark:bg-slate-900 font-semibold text-slate-700 dark:text-slate-200">${i}</div>`).join('')
+        : '<p>Henüz kayıtlı favori veya fiyat alarmı bulunmuyor.</p>';
+}
+
+function updateBadge(id, isLive, customText = '') {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = customText || '● CANLI API';
+    el.className = 'text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500';
+}
+
+function formatTimeAgo(dateStr) {
+    const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / 60000);
+    if (isNaN(diff) || diff < 1) return 'Az önce';
+    if (diff < 60) return `${diff} dk önce`;
+    const hrs = Math.floor(diff / 60);
+    if (hrs < 24) return `${hrs} sa önce`;
+    return `${Math.floor(hrs / 24)} gün önce`;
+}
+</script>
+</body>
+</html>

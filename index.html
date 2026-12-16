@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>NEXORA v3 • All-in-One Digital Entertainment Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root {
+      --bg-amoled: #000000;
+      --card-bg: #0b0b0e;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --accent: #10b981;
+    }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body {
+      background-color: var(--bg-amoled);
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overscroll-behavior-y: contain;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass-nav {
+      background: rgba(8, 8, 10, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .glass-header {
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .card-surface {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+    }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-black text-zinc-100 antialiased selection:bg-emerald-500 selection:text-black">
+
+  <!-- ÜST BAR (HEADER) -->
+  <header class="sticky top-0 z-40 glass-header">
+    <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+          <i class="fa-solid fa-bolt text-sm"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-black tracking-widest text-base text-white">NEXORA</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400">v3</span>
+          </div>
+          <div id="feedCountBadge" class="text-[10px] text-zinc-500">Kaynaklar hazırlanıyor...</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openWeatherFinanceModal()" class="text-[11px] bg-zinc-900 border border-zinc-800 px-2.5 py-1.5 rounded-full text-zinc-300 flex items-center gap-1.5 active:scale-95 transition">
+          <i class="fa-solid fa-chart-line text-emerald-400"></i>
+          <span id="tickerText">Canlı Veri...</span>
+        </button>
+        <button onclick="refreshCurrentTab()" class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300 active:scale-90 transition" title="Yenile">
+          <i id="refreshIcon" class="fa-solid fa-rotate-right text-xs"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ANA AKIŞ KATEGORİ ŞERİDİ -->
+    <div id="feedCategoryBar" class="max-w-xl mx-auto px-3 pb-2.5 flex gap-2 overflow-x-auto no-scrollbar">
+      <button data-cat="tumu" class="cat-chip active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500 text-black whitespace-nowrap">Tümü</button>
+      <button data-cat="turkiye" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Türkiye</button>
+      <button data-cat="dunya" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Dünya</button>
+      <button data-cat="teknoloji" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Teknoloji</button>
+      <button data-cat="oyun" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Oyun</button>
+      <button data-cat="spor" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Spor</button>
+      <button data-cat="bilim" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Bilim</button>
+      <button data-cat="uzay" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Uzay</button>
+      <button data-cat="sinema" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Kültür & Sinema</button>
+      <button data-cat="mizah" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Mizah</button>
+    </div>
+  </header>
+
+  <!-- ANA İÇERİK ALANI -->
+  <main class="max-w-xl mx-auto px-3 pt-3">
+
+    <!-- 1. SEKME: KİŞİSELLEŞTİRİLMİŞ ANA AKIŞ -->
+    <section id="tab-feed" class="tab-view space-y-3.5">
+      <div id="feedContainer" class="space-y-3.5"></div>
+      <div id="feedLoader" class="py-8 text-center text-zinc-500 text-sm">
+        <i class="fa-solid fa-circle-notch fa-spin text-emerald-400 text-xl mb-2"></i>
+        <p>18+ kaynaktan canlı haber, video ve topluluk içeriği toplanıyor...</p>
+      </div>
+      <div class="pt-2 pb-6 text-center">
+        <button id="loadMoreBtn" onclick="renderMoreFeed()" class="hidden px-5 py-2.5 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-semibold text-emerald-400 active:scale-95 transition">
+          Daha Fazla İçerik Yükle
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. SEKME: KEŞFET (EVRENSEL ARAMA + CANLI SKOR + REDDİT + WİKİPEDİA + GÖRSEL) -->
+    <section id="tab-explore" class="tab-view hidden space-y-4">
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-emerald-400 text-sm"></i>
+        <input id="universalSearchInput" type="search" placeholder="Tüm kaynaklarda ara (Haber, Dailymotion, Reddit, Wikipedia)..."
+          class="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-2xl pl-10 pr-10 py-3 text-sm text-white outline-none transition" />
+        <button id="clearSearchBtn" onclick="clearUniversalSearch()" class="hidden absolute right-3 top-3 text-zinc-500 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="searchResultsBox" class="hidden space-y-3"></div>
+
+      <div id="exploreModules">
+        <div class="grid grid-cols-4 gap-1 bg-zinc-950 p-1 rounded-xl border border-zinc-900 mb-4">
+          <button onclick="switchExploreSub('sports')" id="subBtn-sports" class="exp-sub-btn py-2 rounded-lg text-[11px] font-bold bg-emerald-500 text-black">Canlı Skor</button>
+          <button onclick="switchExploreSub('reddit')" id="subBtn-reddit" class="exp-sub-btn py-2 rounded-lg text-[11px] font-bold text-zinc-400">Reddit</button>
+          <button onclick="switchExploreSub('wiki')" id="subBtn-wiki" class="exp-sub-btn py-2 rounded-lg text-[11px] font-bold text-zinc-400">Bilgi Kartı</button>
+          <button onclick="switchExploreSub('visuals')" id="subBtn-visuals" class="exp-sub-btn py-2 rounded-lg text-[11px] font-bold text-zinc-400">Galeri</button>
+        </div>
+
+        <!-- MODÜL A: SPOR & CANLI MAÇ MERKEZİ -->
+        <div id="expSub-sports" class="space-y-3">
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="loadSportsLeague('tur.1', this)" class="league-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500 text-black whitespace-nowrap">Süper Lig</button>
+            <button onclick="loadSportsLeague('eng.1', this)" class="league-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Premier League</button>
+            <button onclick="loadSportsLeague('esp.1', this)" class="league-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">La Liga</button>
+            <button onclick="loadSportsLeague('ger.1', this)" class="league-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Bundesliga</button>
+            <button onclick="loadSportsLeague('ita.1', this)" class="league-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Serie A</button>
+            <button onclick="loadSportsLeague('uefa.champions', this)" class="league-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Şampiyonlar Ligi</button>
+          </div>
+          <div id="sportsMatchesList" class="space-y-2.5"></div>
+          <div id="sportsStandingsBox" class="card-surface rounded-2xl overflow-hidden mt-4"></div>
+        </div>
+
+        <!-- MODÜL B: REDDİT TOPLULUK KEŞFİ -->
+        <div id="expSub-reddit" class="hidden space-y-3">
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="loadSubreddit('Turkey', this)" class="sub-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-orange-600 text-white whitespace-nowrap">r/Turkey</button>
+            <button onclick="loadSubreddit('technology', this)" class="sub-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">r/technology</button>
+            <button onclick="loadSubreddit('gaming', this)" class="sub-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">r/gaming</button>
+            <button onclick="loadSubreddit('science', this)" class="sub-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">r/science</button>
+            <button onclick="loadSubreddit('interestingasfuck', this)" class="sub-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">r/interestingasfuck</button>
+            <button onclick="loadSubreddit('memes', this)" class="sub-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">r/memes</button>
+          </div>
+          <div id="redditList" class="space-y-3"></div>
+        </div>
+
+        <!-- MODÜL C: WİKİPEDİA GÜNDEM & RASTGELE ANSİKLOPEDİ -->
+        <div id="expSub-wiki" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-zinc-300">Türkçe & İngilizce Bilgi Akışı</span>
+            <button onclick="loadWikipediaCards()" class="px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-emerald-400 font-semibold">
+              <i class="fa-solid fa-shuffle mr-1"></i> Yeni Kartlar Getir
+            </button>
+          </div>
+          <div id="wikiCardsList" class="space-y-3"></div>
+        </div>
+
+        <!-- MODÜL D: GÖRSEL & FOTOĞRAF KEŞFİ -->
+        <div id="expSub-visuals" class="hidden space-y-3">
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="loadVisuals('nebula galaxy', this)" class="vis-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-cyan-400 text-black whitespace-nowrap">Uzay & Nebula</button>
+            <button onclick="loadVisuals('nature landscape', this)" class="vis-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Doğa & Manzara</button>
+            <button onclick="loadVisuals('architecture', this)" class="vis-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Mimari</button>
+            <button onclick="loadVisuals('wildlife animals', this)" class="vis-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Hayvanlar</button>
+            <button onclick="loadVisuals('classic painting art', this)" class="vis-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Sanat</button>
+          </div>
+          <div id="visualsGrid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SEKME: ÇOKLU PLATFORM VİDEO MERKEZİ (DAILYMOTION + ARCHIVE.ORG MP4 + WIKIMEDIA + YOUTUBE) -->
+    <section id="tab-videos" class="tab-view hidden space-y-3.5">
+      <!-- Platform Seçici -->
+      <div class="grid grid-cols-4 gap-1 bg-zinc-950 p-1 rounded-xl border border-zinc-900">
+        <button onclick="switchVideoPlatform('all', this)" class="vplat-btn py-2 rounded-lg text-[11px] font-bold bg-red-600 text-white">Tümü</button>
+        <button onclick="switchVideoPlatform('dailymotion', this)" class="vplat-btn py-2 rounded-lg text-[11px] font-bold text-zinc-400">Dailymotion</button>
+        <button onclick="switchVideoPlatform('archive', this)" class="vplat-btn py-2 rounded-lg text-[11px] font-bold text-zinc-400">Archive MP4</button>
+        <button onclick="switchVideoPlatform('youtube', this)" class="vplat-btn py-2 rounded-lg text-[11px] font-bold text-zinc-400">YouTube</button>
+      </div>
+
+      <!-- Video Arama & Kategori -->
+      <div class="flex gap-2">
+        <input id="videoSearchInput" type="search" placeholder="Dailymotion & Archive.org'da video ara..."
+          class="flex-1 bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-xl px-3.5 py-2 text-xs text-white outline-none" />
+        <button onclick="searchOnlineVideos()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold active:scale-95 transition">
+          Ara
+        </button>
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="loadVideoTopic('teknoloji bilim', this)" class="vid-topic-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-800 text-white whitespace-nowrap">Teknoloji & Bilim</button>
+        <button onclick="loadVideoTopic('haber gundem', this)" class="vid-topic-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 whitespace-nowrap">Haber & Belgesel</button>
+        <button onclick="loadVideoTopic('oyun gaming', this)" class="vid-topic-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 whitespace-nowrap">Oyun</button>
+        <button onclick="loadVideoTopic('uzay nasa space', this)" class="vid-topic-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 whitespace-nowrap">Uzay & NASA</button>
+        <button onclick="loadVideoTopic('spor futbol', this)" class="vid-topic-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 whitespace-nowrap">Spor</button>
+        <button onclick="loadVideoTopic('muzik konser', this)" class="vid-topic-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 whitespace-nowrap">Müzik</button>
+      </div>
+
+      <div id="videosList" class="space-y-3.5"></div>
+    </section>
+
+    <!-- 4. SEKME: MÜZİK, CANLI RADYO & PODCAST MERKEZİ -->
+    <section id="tab-radio" class="tab-view hidden space-y-4">
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="loadRadios('TR', '', this)" class="rad-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500 text-black whitespace-nowrap">Türkiye Radyoları</button>
+        <button onclick="loadRadios('', 'pop', this)" class="rad-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Pop</button>
+        <button onclick="loadRadios('', 'rock', this)" class="rad-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Rock</button>
+        <button onclick="loadRadios('', 'jazz', this)" class="rad-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Jazz</button>
+        <button onclick="loadRadios('', 'lofi', this)" class="rad-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Lo-Fi / Chill</button>
+        <button onclick="loadRadios('', 'news', this)" class="rad-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">Haber</button>
+      </div>
+
+      <div id="radioStationsList" class="space-y-2"></div>
+
+      <div class="pt-3 border-t border-zinc-900">
+        <h3 class="text-sm font-bold text-zinc-200 mb-2.5 flex items-center gap-2">
+          <i class="fa-solid fa-podcast text-purple-400"></i> Podcast Kanalları
+        </h3>
+        <div id="podcastsList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- 5. SEKME: PROFİL, KÜTÜPHANE & API YÖNETİM PANELİ -->
+    <section id="tab-profile" class="tab-view hidden space-y-4">
+      <div class="grid grid-cols-3 gap-1.5 bg-zinc-950 p-1 rounded-xl border border-zinc-900">
+        <button onclick="switchProfileSub('saved')" id="profBtn-saved" class="prof-sub-btn py-2 rounded-lg text-xs font-bold bg-emerald-500 text-black">Kaydedilenler</button>
+        <button onclick="switchProfileSub('prefs')" id="profBtn-prefs" class="prof-sub-btn py-2 rounded-lg text-xs font-bold text-zinc-400">Kişiselleştir</button>
+        <button onclick="switchProfileSub('admin')" id="profBtn-admin" class="prof-sub-btn py-2 rounded-lg text-xs font-bold text-zinc-400">Kaynak Yönetimi</button>
+      </div>
+
+      <div id="profSub-saved" class="space-y-3"></div>
+
+      <div id="profSub-prefs" class="hidden space-y-3 card-surface p-4 rounded-2xl">
+        <h3 class="text-sm font-bold text-white">Akış Algoritması & Kategori Tercihleri</h3>
+        <p class="text-xs text-zinc-400">İstemediğiniz kategorileri kapatabilir veya gizlediğiniz kaynakları geri açabilirsiniz.</p>
+        <div id="categoryTogglesList" class="space-y-2 pt-2"></div>
+        <div class="pt-3 border-t border-zinc-800">
+          <h4 class="text-xs font-bold text-zinc-300 mb-2">Gizlenen Kaynaklar</h4>
+          <div id="hiddenSourcesList" class="text-xs text-zinc-500">Gizlenen kaynak yok.</div>
+        </div>
+      </div>
+
+      <div id="profSub-admin" class="hidden space-y-3">
+        <div class="card-surface p-4 rounded-2xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-emerald-400">Yeni RSS / Video Kaynağı Ekle</h3>
+            <button onclick="resetDefaultSources()" class="text-[11px] text-zinc-400 underline">Varsayılanlara Dön</button>
+          </div>
+          <div class="grid grid-cols-1 gap-2">
+            <input id="newRssName" type="text" placeholder="Kaynak Adı (Örn: ShiftDelete)" class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+            <div class="grid grid-cols-2 gap-2">
+              <select id="newRssType" class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white">
+                <option value="rss">Haber RSS</option>
+                <option value="youtube_rss">YouTube Kanal RSS</option>
+              </select>
+              <select id="newRssCat" class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white">
+                <option value="turkiye">Türkiye</option>
+                <option value="dunya">Dünya</option>
+                <option value="teknoloji">Teknoloji</option>
+                <option value="oyun">Oyun</option>
+                <option value="spor">Spor</option>
+                <option value="bilim">Bilim</option>
+              </select>
+            </div>
+            <input id="newRssUrl" type="url" placeholder="https://.../rss.xml" class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+            <button onclick="addCustomSource()" class="w-full py-2.5 rounded-xl bg-emerald-500 text-black font-bold text-xs active:scale-95 transition">
+              Kaynağı Ekle ve Test Et
+            </button>
+          </div>
+        </div>
+
+        <div id="adminSourcesStatusList" class="space-y-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CANLI RADYO MİNİ OYNATICI -->
+  <div id="miniRadioPlayer" class="hidden fixed left-0 right-0 z-40 px-3" style="bottom: calc(64px + env(safe-area-inset-bottom));">
+    <div class="max-w-xl mx-auto bg-zinc-950/95 backdrop-blur-xl border border-emerald-500/40 rounded-2xl px-3.5 py-2.5 flex items-center gap-3 shadow-2xl">
+      <div class="w-9 h-9 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-400 shrink-0">
+        <i class="fa-solid fa-radio animate-pulse"></i>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div id="radioPlayerTitle" class="text-xs font-bold text-white truncate">Radyo İstasyonu</div>
+        <div id="radioPlayerStatus" class="text-[11px] text-emerald-400 truncate">Canlı Yayın</div>
+      </div>
+      <button onclick="toggleRadioPlay()" class="w-9 h-9 rounded-full bg-emerald-500 text-black flex items-center justify-center active:scale-90 transition">
+        <i id="radioPlayIcon" class="fa-solid fa-pause text-sm"></i>
+      </button>
+      <button onclick="stopRadio()" class="w-8 h-8 rounded-full bg-zinc-900 text-zinc-400 flex items-center justify-center">
+        <i class="fa-solid fa-xmark text-xs"></i>
+      </button>
+    </div>
+  </div>
+  <audio id="globalAudio" preload="none"></audio>
+
+  <!-- GELİŞMİŞ EVRENSEL VİDEO OYNATICI MODALI (DAILYMOTION + MP4 NATIVE + YOUTUBE + FALLBACK) -->
+  <div id="videoModal" class="hidden fixed inset-0 z-50 bg-black/95 flex flex-col justify-center p-3">
+    <div class="max-w-xl w-full mx-auto bg-zinc-950 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-900">
+        <div class="min-w-0 pr-3">
+          <span id="videoModalPlatform" class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 mr-1.5">VİDEO</span>
+          <span id="videoModalTitle" class="text-xs font-bold text-white truncate">Video Oynatıcı</span>
+        </div>
+        <button onclick="closeVideoModal()" class="w-8 h-8 rounded-full bg-zinc-900 text-zinc-300 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="videoStage" class="relative w-full pt-[56.25%] bg-black"></div>
+      <div class="px-4 py-2.5 bg-zinc-900/60 flex items-center justify-between text-[11px] text-zinc-400">
+        <span>Oynatma sorunu yaşarsanız harici bağlantıyı kullanın:</span>
+        <a id="videoExternalLink" href="#" target="_blank" rel="noopener" class="text-emerald-400 font-bold flex items-center gap-1">
+          <span>Kaynağında Aç</span>
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- HAVA DURUMU & PİYASALAR MODALI -->
+  <div id="tickerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="max-w-xl w-full bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between border-b border-zinc-900 pb-2.5">
+        <h3 class="text-sm font-bold text-white">Anlık Piyasalar & Hava Durumu</h3>
+        <button onclick="document.getElementById('tickerModal').classList.add('hidden')" class="text-zinc-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="tickerModalBody" class="grid grid-cols-2 gap-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- ALT NAVİGASYON BARI -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 glass-nav">
+    <div class="max-w-xl mx-auto h-16 grid grid-cols-5 items-center">
+      <button onclick="switchTab('feed')" id="nav-feed" class="nav-item flex flex-col items-center justify-center gap-1 text-emerald-400">
+        <i class="fa-solid fa-house text-base"></i>
+        <span class="text-[10px] font-semibold">Ana Akış</span>
+      </button>
+      <button onclick="switchTab('explore')" id="nav-explore" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-500">
+        <i class="fa-solid fa-compass text-base"></i>
+        <span class="text-[10px] font-semibold">Keşfet</span>
+      </button>
+      <button onclick="switchTab('videos')" id="nav-videos" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-500">
+        <i class="fa-solid fa-circle-play text-base"></i>
+        <span class="text-[10px] font-semibold">Videolar</span>
+      </button>
+      <button onclick="switchTab('radio')" id="nav-radio" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-500">
+        <i class="fa-solid fa-radio text-base"></i>
+        <span class="text-[10px] font-semibold">Radyo</span>
+      </button>
+      <button onclick="switchTab('profile')" id="nav-profile" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-500">
+        <i class="fa-solid fa-user text-base"></i>
+        <span class="text-[10px] font-semibold">Profil</span>
+      </button>
+    </div>
+  </nav>
+
+<script>
+// ============================================================================
+// NEXORA v3 ZERO-KEY ENGINE (ÇOKLU YEDEKLİ RSS + DAILYMOTION + ARCHIVE MP4 + WIKI)
+// ============================================================================
+
+const DEFAULT_SOURCES_V3 = [
+  // Türkiye Haber
+  { id: 'trt', name: 'TRT Haber', type: 'rss', category: 'turkiye', url: 'https://www.trthaber.com/gundem_articles.rss', active: true, status: 'pending', lastOk: null, err: null },
+  { id: 'aa', name: 'Anadolu Ajansı', type: 'rss', category: 'turkiye', url: 'https://www.aa.com.tr/tr/rss/default?cat=guncel', active: true, status: 'pending', lastOk: null, err: null },
+  { id: 'ntv', name: 'NTV Gündem', type: 'rss', category: 'turkiye', url: 'https://www.ntv.com.tr/gundem.rss', active: true, status: 'pending', lastOk: null, err: null },
+  { id: 'haberturk', name: 'Habertürk', type: 'rss', category: 'turkiye', url: 'https://www.haberturk.com/rss/manset.xml', active: true, status: 'pending', lastOk: null, err: null },
+  // Dünya
+  { id: 'bbc', name: 'BBC Türkçe', type: 'rss', category: 'dunya', url: 'https://feeds.bbci.co.uk/turkce/rss.xml', active: true, status: 'pending', lastOk: null, err: null },
+  { id: 'dw', name: 'DW Türkçe', type: 'rss', category: 'dunya', url: 'https://rss.dw.com/xml/rss-tur-all', active: true, status: 'pending', lastOk: null, err: null },
+  // Teknoloji
+  { id: 'webtekno', name: 'Webtekno', type: 'rss', category: 'teknoloji', url: 'https://www.webtekno.com/rss.xml', active: true, status: 'pending', lastOk: null, err: null },
+  { id: 'shiftdelete', name: 'ShiftDelete.Net', type: 'rss', category: 'teknoloji', url: 'https://shiftdelete.net/feed', active: true, status: 'pending', lastOk: null, err: null },
+  { id: 'donanimhaber', name: 'DonanımHaber', type: 'rss', category: 'teknoloji', url: 'https://www.donanimhaber.com/rss/tum/', active: true, status: 'pending', lastOk: null, err: null },
+  { id: 'verge', name: 'The Verge', type: 'rss', category: 'teknoloji', url: 'https://www.theverge.com/rss/index.xml', active: true, status: 'pending', lastOk: null, err: null },
+  // Oyun
+  { id: 'merlin', name: 'Merlin'in Kazanı', type: 'rss', category: 'oyun', url: 'https://www.merlininkazani.com/rss', active: true, status: 'pending', lastOk: null, err: null },
+  { id: 'ign', name: 'IGN News', type: 'rss', category: 'oyun', url: 'https://feeds.feedburner.com/ign/all', active: true, status: 'pending', lastOk: null, err: null },
+  // Spor
+  { id: 'ntvspor', name: 'NTV Spor', type: 'rss', category: 'spor', url: 'https://www.ntvspor.net/rss/kategori/futbol', active: true, status: 'pending', lastOk: null, err: null },
+  { id: 'fanatik', name: 'Fanatik', type: 'rss', category: 'spor', url: 'https://www.fanatik.com.tr/rss/futbol', active: true, status: 'pending', lastOk: null, err: null },
+  // Bilim & Kültür
+  { id: 'evrim', name: 'Evrim Ağacı', type: 'rss', category: 'bilim', url: 'https://evrimagaci.org/rss.xml', active: true, status: 'pending', lastOk: null, err: null },
+  { id: 'bilimfili', name: 'Bilimfili', type: 'rss', category: 'bilim', url: 'https://bilimfili.com/feed', active: true, status: 'pending', lastOk: null, err: null },
+  { id: 'kultur', name: 'Kayıp Rıhtım', type: 'rss', category: 'sinema', url: 'https://kayiprihtim.com/feed/', active: true, status: 'pending', lastOk: null, err: null },
+  // YouTube Kanalları
+  { id: 'yt_baris', name: 'Barış Özcan', type: 'youtube_rss', category: 'bilim', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCv6jcPwFujuTIwFQ1171UwA', active: true, status: 'pending', lastOk: null, err: null },
+  { id: 'yt_evrim', name: 'Evrim Ağacı TV', type: 'youtube_rss', category: 'bilim', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCatnasFAiXuvWwH8NlSdd3A', active: true, status: 'pending', lastOk: null, err: null },
+  { id: 'yt_mkbhd', name: 'MKBHD', type: 'youtube_rss', category: 'teknoloji', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCBJycsmduvYEL83R_U4JriQ', active: true, status: 'pending', lastOk: null, err: null }
+];
+
+const state = {
+  currentTab: 'feed',
+  feedCategory: 'tumu',
+  allItems: [],
+  videoItems: [],
+  videoPlatformFilter: 'all',
+  renderedCount: 0,
+  pageSize: 18,
+  sources: JSON.parse(localStorage.getItem('nexora_sources_v3') || 'null') || DEFAULT_SOURCES_V3,
+  savedItems: JSON.parse(localStorage.getItem('nexora_saved') || '[]'),
+  likedIds: new Set(JSON.parse(localStorage.getItem('nexora_liked') || '[]')),
+  hiddenSources: new Set(JSON.parse(localStorage.getItem('nexora_hidden_sources') || '[]')),
+  catWeights: JSON.parse(localStorage.getItem('nexora_weights_v3') || '{"turkiye":1.2,"dunya":1.0,"teknoloji":1.15,"oyun":1.1,"spor":1.1,"bilim":1.15,"uzay":1.05,"sinema":1.05,"mizah":1.0}'),
+  disabledCats: new Set(JSON.parse(localStorage.getItem('nexora_disabled_cats') || '[]')),
+  tickerData: {}
+};
+
+function saveState() {
+  localStorage.setItem('nexora_sources_v3', JSON.stringify(state.sources));
+  localStorage.setItem('nexora_saved', JSON.stringify(state.savedItems));
+  localStorage.setItem('nexora_liked', JSON.stringify([...state.likedIds]));
+  localStorage.setItem('nexora_hidden_sources', JSON.stringify([...state.hiddenSources]));
+  localStorage.setItem('nexora_weights_v3', JSON.stringify(state.catWeights));
+  localStorage.setItem('nexora_disabled_cats', JSON.stringify([...state.disabledCats]));
+}
+
+function resetDefaultSources() {
+  state.sources = JSON.parse(JSON.stringify(DEFAULT_SOURCES_V3));
+  saveState();
+  renderAdminPanel();
+  buildAllFeed();
+}
+
+// ============================================================================
+// YARDIMCI FONKSİYONLAR
+// ============================================================================
+function timeAgoTr(dateStr) {
+  if (!dateStr) return 'Güncel';
+  const ts = new Date(dateStr).getTime();
+  if (isNaN(ts)) return 'Güncel';
+  const diff = Math.max(1, Math.floor((Date.now() - ts) / 1000));
+  if (diff < 60) return 'Az önce';
+  if (diff < 3600) return `${Math.floor(diff / 60)} dk önce`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} sa önce`;
+  return `${Math.floor(diff / 86400)} gün önce`;
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function makeSafeId(raw) {
+  let hash = 0;
+  const s = String(raw || Math.random());
+  for (let i = 0; i < s.length; i++) {
+    hash = ((hash << 5) - hash) + s.charCodeAt(i);
+    hash |= 0;
+  }
+  return 'id_' + Math.abs(hash).toString(36);
+}
+
+// ============================================================================
+// ÇOKLU YEDEKLİ RSS ÇEKİCİ (RSS2JSON + ALLORIGINS XML FALLBACK)
+// ============================================================================
+async function fetchRssSource(src) {
+  // 1. Katman: rss2json
+  try {
+    const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(src.url)}`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
+        src.status = 'healthy';
+        src.lastOk = new Date().toLocaleTimeString('tr-TR');
+        src.err = null;
+        return data.items.slice(0, 12).map(item => mapRssItem(item, src));
+      }
+    }
+  } catch {}
+
+  // 2. Katman: AllOrigins RAW XML + Tarayıcı DOMParser (rss2json limitine takılırsa otomatik devreye girer)
+  try {
+    const proxyRes = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(src.url)}`);
+    if (proxyRes.ok) {
+      const wrapper = await proxyRes.json();
+      if (wrapper.contents) {
+        const doc = new DOMParser().parseFromString(wrapper.contents, 'text/xml');
+        const entries = [...doc.querySelectorAll('item, entry')].slice(0, 12);
+        if (entries.length > 0) {
+          src.status = 'healthy';
+          src.lastOk = new Date().toLocaleTimeString('tr-TR') + ' (Yedek)';
+          src.err = null;
+          return entries.map(node => {
+            const title = node.querySelector('title')?.textContent?.trim() || '';
+            const linkEl = node.querySelector('link');
+            const link = linkEl?.getAttribute('href') || linkEl?.textContent?.trim() || '';
+            const desc = node.querySelector('description, summary, content')?.textContent || '';
+            const pubDate = node.querySelector('pubDate, published, updated')?.textContent || new Date().toISOString();
+            const mediaNode = node.querySelector('enclosure, thumbnail, content');
+            const mediaUrl = mediaNode?.getAttribute('url') || '';
+            return mapRssItem({ title, link, description: desc, pubDate, thumbnail: mediaUrl }, src);
+          });
+        }
+      }
+    }
+  } catch (e) {
+    src.status = 'error';
+    src.err = e.message || 'Bağlantı hatası';
+  }
+
+  src.status = 'error';
+  src.err = src.err || 'Veri alınamadı';
+  return [];
+}
+
+function mapRssItem(item, src) {
+  const isYt = src.type === 'youtube_rss' || (item.link && item.link.includes('youtube.com/watch'));
+  let videoId = null;
+  if (isYt && item.link) {
+    const m = item.link.match(/[?&]v=([^&]+)/);
+    videoId = m ? m[1] : null;
+  }
+  const imgMatch = (item.description || item.content || '').match(/<img[^>]+src=["']([^"']+)["']/i);
+  const mediaUrl = isYt && videoId
+    ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
+    : (item.thumbnail || item.enclosure?.link || (imgMatch ? imgMatch[1] : ''));
+
+  const cleanSummary = (item.description || '')
+    .replace(/<[^>]*>?/gm, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 200);
+
+  return {
+    id: makeSafeId((item.link || '') + (item.title || '')),
+    type: isYt ? 'video' : 'news',
+    videoPlatform: isYt ? 'youtube' : null,
+    category: src.category,
+    title: item.title,
+    summary: cleanSummary,
+    mediaUrl,
+    videoId,
+    sourceName: src.name,
+    sourceUrl: item.link,
+    publishedAt: item.pubDate || new Date().toISOString()
+  };
+}
+
+// ============================================================================
+// ALTERNATİF VİDEO PLATFORMLARI (DAILYMOTION API + INTERNET ARCHIVE MP4 + WIKIMEDIA)
+// ============================================================================
+
+// 1. Dailymotion Public Data API (Anahtarsız, CORS destekli, doğrudan gömülü oynatıcı)
+async function fetchDailymotionVideos(query = 'teknoloji bilim haber', limit = 15) {
+  try {
+    const url = `https://api.dailymotion.com/videos?search=${encodeURIComponent(query)}&fields=id,title,description,thumbnail_480_url,url,created_time,owner.screenname,duration&limit=${limit}&sort=relevance`;
+    const res = await fetch(url);
+    if (!res.ok) return [];
+    const data = await res.json();
+    return (data.list || []).map(v => ({
+      id: `dm_${v.id}`,
+      type: 'video',
+      videoPlatform: 'dailymotion',
+      category: 'teknoloji',
+      title: v.title,
+      summary: (v.description || '').replace(/<[^>]*>?/gm, '').slice(0, 170) || `Dailymotion • ${v['owner.screenname'] || 'Kanal'}`,
+      mediaUrl: v.thumbnail_480_url,
+      videoId: v.id,
+      sourceName: `Dailymotion • ${v['owner.screenname'] || 'Yayıncı'}`,
+      sourceUrl: v.url || `https://www.dailymotion.com/video/${v.id}`,
+      publishedAt: v.created_time ? new Date(v.created_time * 1000).toISOString() : new Date().toISOString()
+    }));
+  } catch {
+    return [];
+  }
+}
+
+// 2. Internet Archive Public Video API (Doğrudan HTML5 <video> MP4 akışı — Sıfır Reklam, Sıfır Engel!)
+async function fetchArchiveOrgVideos(query = 'space science documentary', limit = 12) {
+  try {
+    const q = `(${query}) AND mediatype:(movies) AND format:(MPEG4)`;
+    const url = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier,title,description,creator,publicdate&rows=${limit}&page=1&output=json`;
+    const res = await fetch(url);
+    if (!res.ok) return [];
+    const data = await res.json();
+    const docs = data?.response?.docs || [];
+    return docs.map(d => ({
+      id: `ia_${d.identifier}`,
+      type: 'video',
+      videoPlatform: 'archive',
+      category: 'uzay',
+      title: Array.isArray(d.title) ? d.title[0] : (d.title || d.identifier),
+      summary: (Array.isArray(d.description) ? d.description[0] : (d.description || '')).replace(/<[^>]*>?/gm, '').slice(0, 170) || 'Internet Archive Açık Video Arşivi (MP4)',
+      mediaUrl: `https://archive.org/services/img/${d.identifier}`,
+      videoId: d.identifier,
+      sourceName: `Archive.org • ${d.creator || 'Kamu Arşivi'}`,
+      sourceUrl: `https://archive.org/details/${d.identifier}`,
+      publishedAt: d.publicdate || new Date().toISOString()
+    }));
+  } catch {
+    return [];
+  }
+}
+
+// ============================================================================
+// REDDİT, UZAY, WİKİPEDİA, HACKER NEWS, SPOR VE FİNANS API'LERİ
+// ============================================================================
+async function fetchRedditFeed(subreddit = null) {
+  const subs = subreddit
+    ? [{ s: subreddit, c: 'turkiye' }]
+    : [
+        { s: 'Turkey', c: 'turkiye' },
+        { s: 'technology', c: 'teknoloji' },
+        { s: 'gaming', c: 'oyun' },
+        { s: 'science', c: 'bilim' },
+        { s: 'interestingasfuck', c: 'uzay' },
+        { s: 'memes', c: 'mizah' }
+      ];
+
+  const results = [];
+  await Promise.allSettled(
+    subs.map(async ({ s, c }) => {
+      const res = await fetch(`https://www.reddit.com/r/${s}/hot.json?limit=8&raw_json=1`);
+      if (!res.ok) return;
+      const json = await res.json();
+      for (const ch of (json?.data?.children || [])) {
+        const p = ch.data;
+        if (p.stickied || p.over_18) continue;
+        const preview = p.preview?.images?.[0]?.source?.url || (p.thumbnail?.startsWith('http') ? p.thumbnail : '');
+        results.push({
+          id: `rd_${p.id}`,
+          type: 'reddit',
+          category: c,
+          title: p.title,
+          summary: p.selftext ? p.selftext.slice(0, 180) : `r/${p.subreddit} • ${p.ups} beğeni • ${p.num_comments} yorum`,
+          mediaUrl: preview,
+          sourceName: `r/${p.subreddit}`,
+          sourceUrl: `https://www.reddit.com${p.permalink}`,
+          publishedAt: new Date(p.created_utc * 1000).toISOString(),
+          likes: p.ups
+        });
+      }
+    })
+  );
+  return results;
+}
+
+async function fetchHackerNews() {
+  try {
+    const topRes = await fetch('https://hacker-news.firebaseio.com/v0/topstories.json');
+    if (!topRes.ok) return [];
+    const ids = (await topRes.json()).slice(0, 10);
+    const items = await Promise.all(ids.map(id => fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`).then(r => r.json())));
+    return items.filter(it => it && it.title && it.url).map(it => ({
+      id: `hn_${it.id}`,
+      type: 'news',
+      category: 'teknoloji',
+      title: it.title,
+      summary: `Hacker News Teknoloji Gündemi • ${it.score || 0} puan • ${it.descendants || 0} yorum`,
+      mediaUrl: '',
+      sourceName: 'Hacker News',
+      sourceUrl: it.url,
+      publishedAt: new Date((it.time || Date.now() / 1000) * 1000).toISOString(),
+      likes: it.score
+    }));
+  } catch {
+    return [];
+  }
+}
+
+async function fetchSpaceAndScience() {
+  try {
+    const res = await fetch('https://api.spaceflightnewsapi.net/v4/articles/?limit=10');
+    if (!res.ok) return [];
+    const data = await res.json();
+    return (data.results || []).map(a => ({
+      id: `sf_${a.id}`,
+      type: 'science',
+      category: 'uzay',
+      title: a.title,
+      summary: (a.summary || '').slice(0, 190),
+      mediaUrl: a.image_url,
+      sourceName: a.news_site || 'Spaceflight News',
+      sourceUrl: a.url,
+      publishedAt: a.published_at
+    }));
+  } catch {
+    return [];
+  }
+}
+
+async function fetchSportsHighlights() {
+  try {
+    const res = await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/scoreboard');
+    if (!res.ok) return [];
+    const data = await res.json();
+    return (data.events || []).slice(0, 6).map(ev => {
+      const comp = ev.competitions?.[0];
+      const home = comp?.competitors?.find(c => c.homeAway === 'home');
+      const away = comp?.competitors?.find(c => c.homeAway === 'away');
+      return {
+        id: `sp_${ev.id}`,
+        type: 'sport',
+        category: 'spor',
+        title: `${home?.team?.displayName} ${home?.score ?? '-'} - ${away?.score ?? '-'} ${away?.team?.displayName}`,
+        summary: `Trendyol Süper Lig • ${ev.status?.type?.shortDetail || ''}`,
+        mediaUrl: home?.team?.logo || '',
+        sourceName: 'ESPN Süper Lig',
+        sourceUrl: ev.links?.[0]?.href || 'https://www.espn.com/soccer/',
+        publishedAt: ev.date
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
+async function loadWikipediaCards() {
+  const box = document.getElementById('wikiCardsList');
+  box.innerHTML = '<div class="text-xs text-zinc-500 text-center py-6">Wikipedia ansiklopedi kartları yükleniyor...</div>';
+  try {
+    const requests = Array.from({ length: 6 }, () =>
+      fetch('https://tr.wikipedia.org/api/rest_v1/page/random/summary').then(r => r.json())
+    );
+    const results = await Promise.allSettled(requests);
+    const valid = results
+      .filter(r => r.status === 'fulfilled' && r.value?.title && r.value?.extract)
+      .map(r => r.value);
+
+    box.innerHTML = valid.map(w => `
+      <a href="${w.content_urls?.desktop?.page || '#'}" target="_blank" rel="noopener" class="card-surface rounded-2xl p-3.5 flex gap-3 items-start block fade-in">
+        ${w.thumbnail?.source ? `<img src="${w.thumbnail.source}" class="w-20 h-20 rounded-xl object-cover shrink-0 bg-zinc-900" />` : ''}
+        <div class="min-w-0 flex-1">
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">WİKİPEDİA BİLGİ KARTI</span>
+          <h4 class="text-sm font-bold text-white mt-1">${escapeHtml(w.title)}</h4>
+          <p class="text-xs text-zinc-400 mt-1 line-clamp-3 leading-relaxed">${escapeHtml(w.extract)}</p>
+        </div>
+      </a>
+    `).join('');
+  } catch {
+    box.innerHTML = '<div class="text-xs text-rose-400 text-center py-4">Bilgi kartları alınamadı.</div>';
+  }
+}
+
+async function loadQuickTicker() {
+  try {
+    const [wRes, fxRes, crRes] = await Promise.allSettled([
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=37.00&longitude=35.32&current_weather=true'),
+      fetch('https://api.frankfurter.app/latest?from=USD&to=TRY,EUR'),
+      fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd')
+    ]);
+
+    let temp = '--', usdTry = '--', btc = '--';
+    if (wRes.status === 'fulfilled' && wRes.value.ok) {
+      const w = await wRes.value.json();
+      temp = `${Math.round(w.current_weather?.temperature ?? 0)}°C`;
+      state.tickerData.weather = `Adana: ${temp} (Rüzgar: ${w.current_weather?.windspeed ?? 0} km/s)`;
+    }
+    if (fxRes.status === 'fulfilled' && fxRes.value.ok) {
+      const fx = await fxRes.value.json();
+      usdTry = fx.rates?.TRY ? `${fx.rates.TRY.toFixed(2)}₺` : '--';
+      state.tickerData.usd = `1 USD = ${usdTry}`;
+    }
+    if (crRes.status === 'fulfilled' && crRes.value.ok) {
+      const cr = await crRes.value.json();
+      btc = cr.bitcoin?.usd ? `$${cr.bitcoin.usd.toLocaleString()}` : '--';
+      state.tickerData.btc = `Bitcoin: ${btc}`;
+    }
+    document.getElementById('tickerText').textContent = `${temp} • $${usdTry} • BTC ${btc}`;
+  } catch {
+    document.getElementById('tickerText').textContent = 'Canlı Veri';
+  }
+}
+
+function openWeatherFinanceModal() {
+  document.getElementById('tickerModalBody').innerHTML = `
+    <div class="bg-zinc-900 p-3 rounded-xl border border-zinc-800">
+      <div class="text-zinc-400 mb-1">Hava Durumu (Open-Meteo)</div>
+      <div class="font-bold text-white text-sm">${state.tickerData.weather || 'Yükleniyor...'}</div>
+    </div>
+    <div class="bg-zinc-900 p-3 rounded-xl border border-zinc-800">
+      <div class="text-zinc-400 mb-1">Döviz Kuru (Frankfurter)</div>
+      <div class="font-bold text-emerald-400 text-sm">${state.tickerData.usd || 'Yükleniyor...'}</div>
+    </div>
+    <div class="bg-zinc-900 p-3 rounded-xl border border-zinc-800 col-span-2">
+      <div class="text-zinc-400 mb-1">Kripto Piyasası (CoinGecko)</div>
+      <div class="font-bold text-amber-400 text-sm">${state.tickerData.btc || 'Yükleniyor...'}</div>
+    </div>
+  `;
+  document.getElementById('tickerModal').classList.remove('hidden');
+}
+
+// ============================================================================
+// ANA AKIŞ BİRLEŞTİRME & SIRALAMA
+// ============================================================================
+async function buildAllFeed() {
+  const rIcon = document.getElementById('refreshIcon');
+  rIcon?.classList.add('fa-spin');
+  document.getElementById('feedLoader').classList.remove('hidden');
+  document.getElementById('loadMoreBtn').classList.add('hidden');
+
+  const activeSources = state.sources.filter(s => s.active);
+  const rssPromises = activeSources.map(s => fetchRssSource(s));
+
+  const [rssResults, redditItems, spaceItems, sportItems, hnItems, dmVideos, archiveVideos] = await Promise.all([
+    Promise.all(rssPromises),
+    fetchRedditFeed(),
+    fetchSpaceAndScience(),
+    fetchSportsHighlights(),
+    fetchHackerNews(),
+    fetchDailymotionVideos('teknoloji bilim haber', 12),
+    fetchArchiveOrgVideos('space science documentary', 8)
+  ]);
+
+  saveState();
+  rIcon?.classList.remove('fa-spin');
+
+  const merged = [
+    ...rssResults.flat(),
+    ...dmVideos,
+    ...archiveVideos,
+    ...redditItems,
+    ...spaceItems,
+    ...sportItems,
+    ...hnItems
+  ];
+
+  const seenTitles = new Set();
+  const unique = [];
+  for (const item of merged) {
+    if (!item.title) continue;
+    if (state.hiddenSources.has(item.sourceName)) continue;
+    if (state.disabledCats.has(item.category)) continue;
+
+    const norm = item.title.toLowerCase().replace(/[^a-z0-9ğüşıöç]/g, '').slice(0, 38);
+    if (seenTitles.has(norm)) continue;
+    seenTitles.add(norm);
+
+    const ageHours = Math.max(0.5, (Date.now() - new Date(item.publishedAt).getTime()) / 3600000);
+    const freshness = 100 / Math.pow(ageHours + 2, 0.62);
+    const weight = state.catWeights[item.category] || 1.0;
+    const mediaBonus = item.mediaUrl ? 20 : 0;
+    item.score = (freshness + mediaBonus) * weight;
+    unique.push(item);
+  }
+
+  unique.sort((a, b) => b.score - a.score);
+  state.allItems = unique;
+
+  // Video havuzunu doldur (Öncelik sorunsuz oynatılan Dailymotion ve Archive.org MP4)
+  const ytVideos = unique.filter(i => i.videoPlatform === 'youtube');
+  state.videoItems = [...dmVideos, ...archiveVideos, ...ytVideos];
+
+  document.getElementById('feedCountBadge').textContent = `${unique.length} canlı içerik • ${state.videoItems.length} video`;
+  localStorage.setItem('nexora_offline_feed_v3', JSON.stringify(unique.slice(0, 80)));
+
+  renderFeed(true);
+  renderVideosList();
+}
+
+function renderFeed(reset = false) {
+  const container = document.getElementById('feedContainer');
+  if (reset) {
+    container.innerHTML = '';
+    state.renderedCount = 0;
+  }
+
+  const filtered = state.feedCategory === 'tumu'
+    ? state.allItems
+    : state.allItems.filter(i => i.category === state.feedCategory);
+
+  const slice = filtered.slice(state.renderedCount, state.renderedCount + state.pageSize);
+  for (const item of slice) {
+    container.insertAdjacentHTML('beforeend', createCardHtml(item));
+  }
+  state.renderedCount += slice.length;
+
+  document.getElementById('feedLoader').classList.add('hidden');
+  document.getElementById('loadMoreBtn').classList.toggle('hidden', state.renderedCount >= filtered.length);
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="card-surface p-6 rounded-2xl text-center text-xs text-zinc-400">Bu kategoride içerik yükleniyor veya filtrelerinizle eşleşen sonuç yok.</div>`;
+  }
+}
+
+function renderMoreFeed() {
+  renderFeed(false);
+}
+
+// ============================================================================
+// GÜVENLİ KART OLUŞTURUCU & MERKEZİ OLAY YÖNETİCİSİ
+// ============================================================================
+const ITEM_REGISTRY = new Map();
+
+function createCardHtml(item) {
+  ITEM_REGISTRY.set(item.id, item);
+
+  let badgeLabel = 'HABER';
+  let badgeCls = 'bg-sky-500/15 text-sky-400';
+
+  if (item.type === 'video') {
+    if (item.videoPlatform === 'dailymotion') {
+      badgeLabel = 'DAILYMOTION';
+      badgeCls = 'bg-blue-500/20 text-blue-400';
+    } else if (item.videoPlatform === 'archive') {
+      badgeLabel = 'ARCHIVE MP4';
+      badgeCls = 'bg-amber-500/20 text-amber-400';
+    } else {
+      badgeLabel = 'YOUTUBE';
+      badgeCls = 'bg-red-500/20 text-red-400';
+    }
+  } else if (item.type === 'reddit') {
+    badgeLabel = 'REDDİT';
+    badgeCls = 'bg-orange-500/20 text-orange-400';
+  } else if (item.type === 'sport') {
+    badgeLabel = 'CANLI SKOR';
+    badgeCls = 'bg-emerald-500/20 text-emerald-400';
+  } else if (item.type === 'science') {
+    badgeLabel = 'UZAY & BİLİM';
+    badgeCls = 'bg-purple-500/20 text-purple-400';
+  }
+
+  const isLiked = state.likedIds.has(item.id);
+  const isSaved = state.savedItems.some(s => s.id === item.id);
+  const safeId = escapeHtml(item.id);
+
+  return `
+    <article class="card-surface rounded-2xl overflow-hidden fade-in" data-item-id="${safeId}">
+      <div class="px-3.5 pt-3 pb-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider ${badgeCls}">${badgeLabel}</span>
+          <span class="text-xs text-zinc-400 truncate">${escapeHtml(item.sourceName)} • ${timeAgoTr(item.publishedAt)}</span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button data-action="less" data-id="${safeId}" title="Daha Az Göster" class="w-7 h-7 rounded-full hover:bg-zinc-900 text-zinc-500 text-xs">
+            <i class="fa-regular fa-eye-slash pointer-events-none"></i>
+          </button>
+          <button data-action="hide" data-id="${safeId}" title="Kaynağı Gizle" class="w-7 h-7 rounded-full hover:bg-zinc-900 text-zinc-500 text-xs">
+            <i class="fa-solid fa-ban pointer-events-none"></i>
+          </button>
+        </div>
+      </div>
+
+      ${item.mediaUrl ? `
+        <div data-action="open" data-id="${safeId}" class="relative mx-3 rounded-xl overflow-hidden bg-zinc-900 cursor-pointer">
+          <img src="${escapeHtml(item.mediaUrl)}" loading="lazy" onerror="this.parentElement.style.display='none'" class="w-full h-48 object-cover pointer-events-none" />
+          ${item.type === 'video' ? `
+            <div class="absolute inset-0 bg-black/35 flex items-center justify-center pointer-events-none">
+              <div class="w-12 h-12 rounded-full ${item.videoPlatform === 'dailymotion' ? 'bg-blue-600' : item.videoPlatform === 'archive' ? 'bg-amber-500 text-black' : 'bg-red-600'} text-white flex items-center justify-center shadow-xl">
+                <i class="fa-solid fa-play ml-0.5"></i>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
+
+      <div class="px-3.5 pt-3 pb-2">
+        <h2 data-action="open" data-id="${safeId}" class="text-[15px] font-bold text-white leading-snug cursor-pointer hover:text-emerald-400 transition">
+          ${escapeHtml(item.title)}
+        </h2>
+        ${item.summary ? `<p class="text-xs text-zinc-400 mt-1.5 line-clamp-3 leading-relaxed">${escapeHtml(item.summary)}</p>` : ''}
+      </div>
+
+      <div class="px-3 py-2 border-t border-zinc-900/80 flex items-center justify-between">
+        <div class="flex items-center gap-1">
+          <button data-action="like" data-id="${safeId}" class="px-2.5 py-1.5 rounded-lg text-xs ${isLiked ? 'text-rose-500' : 'text-zinc-400'} hover:bg-zinc-900 flex items-center gap-1.5">
+            <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart pointer-events-none"></i>
+            ${item.likes ? `<span class="pointer-events-none">${item.likes}</span>` : ''}
+          </button>
+          <button data-action="save" data-id="${safeId}" class="px-2.5 py-1.5 rounded-lg text-xs ${isSaved ? 'text-emerald-400' : 'text-zinc-400'} hover:bg-zinc-900">
+            <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-bookmark pointer-events-none"></i>
+          </button>
+          <button data-action="share" data-id="${safeId}" class="px-2.5 py-1.5 rounded-lg text-xs text-zinc-400 hover:bg-zinc-900">
+            <i class="fa-solid fa-share-nodes pointer-events-none"></i>
+          </button>
+        </div>
+        ${item.type === 'video' ? `
+          <button data-action="open" data-id="${safeId}" class="text-xs font-bold text-emerald-400 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10">
+            <i class="fa-solid fa-play text-[10px] pointer-events-none"></i>
+            <span class="pointer-events-none">Uygulamada İzle</span>
+          </button>
+        ` : `
+          <a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener" class="text-xs font-semibold text-emerald-400 flex items-center gap-1 px-2 py-1">
+            <span>Kaynağa Git</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+          </a>
+        `}
+      </div>
+    </article>
+  `;
+}
+
+document.addEventListener('click', (e) => {
+  const target = e.target.closest('[data-action]');
+  if (!target) return;
+  const action = target.dataset.action;
+  const item = ITEM_REGISTRY.get(target.dataset.id);
+  if (!item) return;
+
+  if (action === 'open') {
+    if (item.type === 'video') openUniversalVideoModal(item);
+    else if (item.sourceUrl) window.open(item.sourceUrl, '_blank', 'noopener');
+  } else if (action === 'like') {
+    toggleLike(item.id, item.category, target);
+  } else if (action === 'save') {
+    toggleSaveItem(item, target);
+  } else if (action === 'share') {
+    shareContent(item.title, item.sourceUrl);
+  } else if (action === 'less') {
+    decreaseCategory(item.category);
+  } else if (action === 'hide') {
+    hideSource(item.sourceName);
+  }
+});
+
+// ============================================================================
+// ÇOKLU PLATFORM EVRENSEL VİDEO OYNATICI (DAILYMOTION + MP4 + YOUTUBE)
+// ============================================================================
+async function openUniversalVideoModal(item) {
+  const modal = document.getElementById('videoModal');
+  const stage = document.getElementById('videoStage');
+  const titleEl = document.getElementById('videoModalTitle');
+  const platEl = document.getElementById('videoModalPlatform');
+  const extLink = document.getElementById('videoExternalLink');
+
+  titleEl.textContent = item.title;
+  extLink.href = item.sourceUrl || '#';
+  modal.classList.remove('hidden');
+
+  if (item.videoPlatform === 'dailymotion' && item.videoId) {
+    platEl.textContent = 'DAILYMOTION PLAYER';
+    platEl.className = 'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400 mr-1.5';
+    stage.innerHTML = `
+      <iframe class="absolute inset-0 w-full h-full"
+        src="https://www.dailymotion.com/embed/video/${encodeURIComponent(item.videoId)}?autoplay=1"
+        frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    `;
+  } else if (item.videoPlatform === 'archive' && item.videoId) {
+    platEl.textContent = 'ARCHIVE.ORG MP4';
+    platEl.className = 'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 mr-1.5';
+    stage.innerHTML = `
+      <div class="absolute inset-0 flex items-center justify-center text-xs text-zinc-400">
+        <i class="fa-solid fa-circle-notch fa-spin mr-2 text-amber-400"></i> MP4 akışı hazırlanıyor...
+      </div>
+    `;
+    try {
+      const metaRes = await fetch(`https://archive.org/metadata/${encodeURIComponent(item.videoId)}/files`);
+      const meta = await metaRes.json();
+      const mp4File = (meta.result || []).find(f => f.name && f.name.endsWith('.mp4'));
+      if (mp4File) {
+        const directMp4 = `https://archive.org/download/${encodeURIComponent(item.videoId)}/${encodeURIComponent(mp4File.name)}`;
+        stage.innerHTML = `
+          <video class="absolute inset-0 w-full h-full bg-black" controls autoplay playsinline src="${directMp4}"></video>
+        `;
+      } else {
+        stage.innerHTML = `
+          <iframe class="absolute inset-0 w-full h-full" src="https://archive.org/embed/${encodeURIComponent(item.videoId)}?autoplay=1" frameborder="0" allowfullscreen></iframe>
+        `;
+      }
+    } catch {
+      stage.innerHTML = `
+        <iframe class="absolute inset-0 w-full h-full" src="https://archive.org/embed/${encodeURIComponent(item.videoId)}" frameborder="0" allowfullscreen></iframe>
+      `;
+    }
+  } else if (item.videoId) {
+    platEl.textContent = 'YOUTUBE EMBED';
+    platEl.className = 'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 mr-1.5';
+    // Yerel dosya (file://) kısıtlamalarını aşmak için standart embed + doğrudan YouTube açma linki
+    stage.innerHTML = `
+      <iframe class="absolute inset-0 w-full h-full"
+        src="https://www.youtube.com/embed/${encodeURIComponent(item.videoId)}?autoplay=1&playsinline=1&rel=0"
+        frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+    `;
+  }
+}
+
+function closeVideoModal() {
+  document.getElementById('videoStage').innerHTML = '';
+  document.getElementById('videoModal').classList.add('hidden');
+}
+
+function switchVideoPlatform(plat, btn) {
+  state.videoPlatformFilter = plat;
+  document.querySelectorAll('.vplat-btn').forEach(b => {
+    b.className = 'vplat-btn py-2 rounded-lg text-[11px] font-bold text-zinc-400';
+  });
+  btn.className = 'vplat-btn py-2 rounded-lg text-[11px] font-bold bg-red-600 text-white';
+  renderVideosList();
+}
+
+function renderVideosList() {
+  const list = document.getElementById('videosList');
+  let vids = state.videoItems;
+  if (state.videoPlatformFilter !== 'all') {
+    vids = vids.filter(v => v.videoPlatform === state.videoPlatformFilter);
+  }
+  list.innerHTML = vids.length
+    ? vids.map(v => createCardHtml(v)).join('')
+    : '<div class="card-surface p-6 rounded-2xl text-center text-xs text-zinc-400">Bu platformda video bulunamadı. Yukarıdan arama yapabilirsiniz.</div>';
+}
+
+async function loadVideoTopic(query, btn = null) {
+  if (btn) {
+    document.querySelectorAll('.vid-topic-btn').forEach(b => {
+      b.className = 'vid-topic-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 whitespace-nowrap';
+    });
+    btn.className = 'vid-topic-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-800 text-white whitespace-nowrap';
+  }
+  const list = document.getElementById('videosList');
+  list.innerHTML = '<div class="text-xs text-zinc-500 text-center py-6">Dailymotion ve Archive.org videoları çekiliyor...</div>';
+  const [dm, ia] = await Promise.all([
+    fetchDailymotionVideos(query, 15),
+    fetchArchiveOrgVideos(query, 10)
+  ]);
+  const yt = state.allItems.filter(i => i.videoPlatform === 'youtube');
+  state.videoItems = [...dm, ...ia, ...yt];
+  renderVideosList();
+}
+
+async function searchOnlineVideos() {
+  const q = document.getElementById('videoSearchInput').value.trim();
+  if (!q) return;
+  await loadVideoTopic(q);
+}
+
+// ============================================================================
+// ETKİLEŞİM FONKSİYONLARI
+// ============================================================================
+function toggleLike(id, category, btn) {
+  if (state.likedIds.has(id)) {
+    state.likedIds.delete(id);
+    btn.classList.remove('text-rose-500');
+    btn.classList.add('text-zinc-400');
+    btn.querySelector('i').className = 'fa-regular fa-heart pointer-events-none';
+  } else {
+    state.likedIds.add(id);
+    state.catWeights[category] = Math.min(3.0, (state.catWeights[category] || 1.0) + 0.15);
+    btn.classList.add('text-rose-500');
+    btn.classList.remove('text-zinc-400');
+    btn.querySelector('i').className = 'fa-solid fa-heart pointer-events-none';
+  }
+  saveState();
+}
+
+function toggleSaveItem(item, btn) {
+  const idx = state.savedItems.findIndex(s => s.id === item.id);
+  if (idx >= 0) {
+    state.savedItems.splice(idx, 1);
+    btn.classList.remove('text-emerald-400');
+    btn.classList.add('text-zinc-400');
+    btn.querySelector('i').className = 'fa-regular fa-bookmark pointer-events-none';
+  } else {
+    state.savedItems.unshift(item);
+    btn.classList.add('text-emerald-400');
+    btn.classList.remove('text-zinc-400');
+    btn.querySelector('i').className = 'fa-solid fa-bookmark pointer-events-none';
+  }
+  saveState();
+}
+
+function decreaseCategory(cat) {
+  state.catWeights[cat] = Math.max(0.2, (state.catWeights[cat] || 1.0) - 0.25);
+  saveState();
+  alert(`"${cat.toUpperCase()}" kategorisi akışınızda daha az gösterilecek.`);
+}
+
+function hideSource(sourceName) {
+  state.hiddenSources.add(sourceName);
+  saveState();
+  state.allItems = state.allItems.filter(i => i.sourceName !== sourceName);
+  renderFeed(true);
+}
+
+function shareContent(title, url) {
+  if (navigator.share) {
+    navigator.share({ title, url }).catch(() => {});
+  } else {
+    navigator.clipboard?.writeText(`${title} - ${url}`);
+    alert('Bağlantı panoya kopyalandı.');
+  }
+}
+
+// ============================================================================
+// KEŞFET: SPOR, REDDİT, WİKİPEDİA, GÖRSELLER & EVRENSEL ARAMA
+// ============================================================================
+function switchExploreSub(sub) {
+  ['sports', 'reddit', 'wiki', 'visuals'].forEach(s => {
+    document.getElementById(`expSub-${s}`).classList.toggle('hidden', s !== sub);
+    const btn = document.getElementById(`subBtn-${s}`);
+    btn.className = s === sub
+      ? 'exp-sub-btn py-2 rounded-lg text-[11px] font-bold bg-emerald-500 text-black'
+      : 'exp-sub-btn py-2 rounded-lg text-[11px] font-bold text-zinc-400';
+  });
+}
+
+async function loadSportsLeague(leagueCode = 'tur.1', btn = null) {
+  if (btn) {
+    document.querySelectorAll('.league-btn').forEach(b => {
+      b.className = 'league-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap';
+    });
+    btn.className = 'league-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500 text-black whitespace-nowrap';
+  }
+
+  const mBox = document.getElementById('sportsMatchesList');
+  const sBox = document.getElementById('sportsStandingsBox');
+  mBox.innerHTML = '<div class="text-xs text-zinc-500 py-4 text-center">Maç verileri çekiliyor...</div>';
+
+  try {
+    const [sbRes, stRes] = await Promise.all([
+      fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${leagueCode}/scoreboard`),
+      fetch(`https://site.api.espn.com/apis/v2/sports/soccer/${leagueCode}/standings`)
+    ]);
+
+    const sb = await sbRes.json();
+    const events = sb.events || [];
+    mBox.innerHTML = events.length
+      ? events.map(ev => {
+          const comp = ev.competitions?.[0];
+          const home = comp?.competitors?.find(c => c.homeAway === 'home');
+          const away = comp?.competitors?.find(c => c.homeAway === 'away');
+          const isLive = ev.status?.type?.state === 'in';
+          return `
+            <div class="card-surface rounded-xl p-3 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-1 justify-end min-w-0">
+                <span class="text-xs font-semibold text-white truncate">${escapeHtml(home?.team?.shortDisplayName)}</span>
+                <img src="${home?.team?.logo || ''}" class="w-5 h-5 object-contain" onerror="this.style.display='none'" />
+              </div>
+              <div class="px-3 py-1 rounded-lg ${isLive ? 'bg-red-500/20 text-red-400' : 'bg-zinc-900 text-white'} text-center shrink-0">
+                <div class="text-xs font-black">${home?.score ?? '-'} - ${away?.score ?? '-'}</div>
+                <div class="text-[10px] text-zinc-400">${ev.status?.type?.shortDetail || ''}</div>
+              </div>
+              <div class="flex items-center gap-2 flex-1 min-w-0">
+                <img src="${away?.team?.logo || ''}" class="w-5 h-5 object-contain" onerror="this.style.display='none'" />
+                <span class="text-xs font-semibold text-white truncate">${escapeHtml(away?.team?.shortDisplayName)}</span>
+              </div>
+            </div>
+          `;
+        }).join('')
+      : '<div class="card-surface p-4 rounded-xl text-xs text-zinc-400 text-center">Bu hafta için aktif maç bulunamadı.</div>';
+
+    const st = await stRes.json();
+    const entries = st?.children?.[0]?.standings?.entries || [];
+    if (entries.length) {
+      sBox.innerHTML = `
+        <div class="px-3.5 py-2.5 bg-zinc-900/70 text-xs font-bold text-emerald-400 flex justify-between">
+          <span>PUAN DURUMU</span>
+          <span>O / AV / P</span>
+        </div>
+        <div class="divide-y divide-zinc-900">
+          ${entries.map((e, i) => {
+            const getS = n => e.stats?.find(x => x.name === n)?.value ?? 0;
+            return `
+              <div class="px-3.5 py-2 flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-5 text-zinc-500 font-bold">${i + 1}.</span>
+                  <span class="text-white truncate">${escapeHtml(e.team?.displayName)}</span>
+                </div>
+                <span class="font-mono text-zinc-300 shrink-0">${getS('gamesPlayed')} / ${getS('pointDifferential')} / <strong class="text-emerald-400">${getS('points')}</strong></span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } else {
+      sBox.innerHTML = '';
+    }
+  } catch {
+    mBox.innerHTML = '<div class="text-xs text-rose-400 text-center py-4">Spor verisine ulaşılamadı.</div>';
+  }
+}
+
+async function loadSubreddit(sub = 'Turkey', btn = null) {
+  if (btn) {
+    document.querySelectorAll('.sub-btn').forEach(b => {
+      b.className = 'sub-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap';
+    });
+    btn.className = 'sub-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-orange-600 text-white whitespace-nowrap';
+  }
+  const box = document.getElementById('redditList');
+  box.innerHTML = '<div class="text-xs text-zinc-500 py-4 text-center">Reddit gönderileri yükleniyor...</div>';
+  const posts = await fetchRedditFeed(sub);
+  box.innerHTML = posts.length
+    ? posts.map(p => createCardHtml(p)).join('')
+    : '<div class="card-surface p-4 rounded-xl text-xs text-zinc-400 text-center">Reddit gönderisi alınamadı.</div>';
+}
+
+async function loadVisuals(query = 'nebula galaxy', btn = null) {
+  if (btn) {
+    document.querySelectorAll('.vis-btn').forEach(b => {
+      b.className = 'vis-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap';
+    });
+    btn.className = 'vis-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-cyan-400 text-black whitespace-nowrap';
+  }
+  const grid = document.getElementById('visualsGrid');
+  grid.innerHTML = '<div class="col-span-2 text-xs text-zinc-500 py-4 text-center">Görseller yükleniyor...</div>';
+
+  try {
+    const [nasaRes, ovRes] = await Promise.allSettled([
+      fetch(`https://images-api.nasa.gov/search?q=${encodeURIComponent(query)}&media_type=image&page=1`),
+      fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(query)}&page_size=12`)
+    ]);
+
+    const cards = [];
+    if (nasaRes.status === 'fulfilled' && nasaRes.value.ok) {
+      const nj = await nasaRes.value.json();
+      for (const it of (nj?.collection?.items || []).slice(0, 8)) {
+        const meta = it.data?.[0];
+        const link = it.links?.[0]?.href;
+        if (meta && link) {
+          cards.push({ title: meta.title, img: link, url: `https://images.nasa.gov/details/${meta.nasa_id}`, license: 'NASA Public Domain' });
+        }
+      }
+    }
+    if (ovRes.status === 'fulfilled' && ovRes.value.ok) {
+      const oj = await ovRes.value.json();
+      for (const im of (oj?.results || []).slice(0, 10)) {
+        cards.push({ title: im.title || 'Openverse', img: im.url, url: im.foreign_landing_url, license: `${(im.license || 'CC').toUpperCase()}` });
+      }
+    }
+
+    grid.innerHTML = cards.map(c => `
+      <a href="${c.url}" target="_blank" rel="noopener" class="relative block h-44 rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800">
+        <img src="${c.img}" loading="lazy" onerror="this.parentElement.style.display='none'" class="w-full h-full object-cover" />
+        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-2">
+          <div class="text-[11px] font-bold text-white truncate">${escapeHtml(c.title)}</div>
+          <div class="text-[9px] text-cyan-300">${escapeHtml(c.license)}</div>
+        </div>
+      </a>
+    `).join('');
+  } catch {
+    grid.innerHTML = '<div class="col-span-2 text-xs text-rose-400 text-center">Görseller yüklenemedi.</div>';
+  }
+}
+
+let searchTimer = null;
+document.getElementById('universalSearchInput').addEventListener('input', (e) => {
+  const q = e.target.value.trim();
+  document.getElementById('clearSearchBtn').classList.toggle('hidden', !q);
+  clearTimeout(searchTimer);
+  if (!q) {
+    clearUniversalSearch();
+    return;
+  }
+  searchTimer = setTimeout(() => executeUniversalSearch(q), 450);
+});
+
+async function executeUniversalSearch(q) {
+  document.getElementById('exploreModules').classList.add('hidden');
+  const box = document.getElementById('searchResultsBox');
+  box.classList.remove('hidden');
+  box.innerHTML = '<div class="text-xs text-zinc-400 text-center py-6">Haber, Dailymotion ve Wikipedia kaynaklarında canlı aranıyor...</div>';
+
+  const localMatches = state.allItems.filter(i =>
+    i.title.toLowerCase().includes(q.toLowerCase()) ||
+    (i.summary && i.summary.toLowerCase().includes(q.toLowerCase()))
+  );
+
+  const [dmLive, wikiRes] = await Promise.all([
+    fetchDailymotionVideos(q, 6),
+    fetch(`https://tr.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(q)}&limit=3&origin=*&format=json`).then(r => r.json()).catch(() => null)
+  ]);
+
+  let wikiHtml = '';
+  if (wikiRes && Array.isArray(wikiRes[1]) && wikiRes[1].length) {
+    wikiHtml = wikiRes[1].map((t, idx) => `
+      <a href="${wikiRes[3][idx]}" target="_blank" rel="noopener" class="card-surface p-3 rounded-xl flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold text-indigo-400">WİKİPEDİA</span>
+          <div class="text-xs font-bold text-white">${escapeHtml(t)}</div>
+        </div>
+        <i class="fa-solid fa-arrow-up-right-from-square text-zinc-500 text-xs"></i>
+      </a>
+    `).join('');
+  }
+
+  const combined = [...localMatches, ...dmLive];
+  box.innerHTML = `
+    <div class="text-xs font-bold text-emerald-400">"${escapeHtml(q)}" için ${combined.length} içerik bulundu</div>
+    ${wikiHtml}
+    ${combined.length ? combined.map(m => createCardHtml(m)).join('') : '<div class="card-surface p-4 rounded-xl text-xs text-zinc-400">Eşleşen içerik bulunamadı.</div>'}
+  `;
+}
+
+function clearUniversalSearch() {
+  document.getElementById('universalSearchInput').value = '';
+  document.getElementById('clearSearchBtn').classList.add('hidden');
+  document.getElementById('searchResultsBox').classList.add('hidden');
+  document.getElementById('exploreModules').classList.remove('hidden');
+}
+
+// ============================================================================
+// RADYO & PODCAST MERKEZİ
+// ============================================================================
+async function loadRadios(country = 'TR', tag = '', btn = null) {
+  if (btn) {
+    document.querySelectorAll('.rad-btn').forEach(b => {
+      b.className = 'rad-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap';
+    });
+    btn.className = 'rad-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500 text-black whitespace-nowrap';
+  }
+
+  const list = document.getElementById('radioStationsList');
+  list.innerHTML = '<div class="text-xs text-zinc-500 py-4 text-center">Canlı radyo istasyonları bağlanıyor...</div>';
+
+  const params = new URLSearchParams({ limit: '25', hidebroken: 'true', order: 'clickcount', reverse: 'true' });
+  if (country) params.set('countrycode', country);
+  if (tag) params.set('tag', tag);
+
+  try {
+    const res = await fetch(`https://de1.api.radio-browser.info/json/stations/search?${params.toString()}`);
+    const stations = await res.json();
+    const valid = stations.filter(s => s.lastcheckok === 1 && s.url_resolved);
+
+    list.innerHTML = valid.map(s => `
+      <div data-radio-name="${escapeHtml(s.name.trim())}" data-radio-url="${escapeHtml(s.url_resolved)}" data-radio-country="${escapeHtml(s.country || 'Global')}"
+           class="card-surface rounded-xl p-3 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition">
+        <div class="flex items-center gap-3 min-w-0 pointer-events-none">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+            <i class="fa-solid fa-tower-broadcast"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">${escapeHtml(s.name.trim())}</div>
+            <div class="text-[11px] text-zinc-400 truncate">${escapeHtml(s.country)} • ${s.bitrate || 128} kbps</div>
+          </div>
+        </div>
+        <div class="w-8 h-8 rounded-full bg-zinc-900 text-emerald-400 flex items-center justify-center shrink-0 pointer-events-none">
+          <i class="fa-solid fa-play text-xs"></i>
+        </div>
+      </div>
+    `).join('');
+  } catch {
+    list.innerHTML = '<div class="text-xs text-rose-400 text-center py-4">Radyo dizinine erişilemedi.</div>';
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const rCard = e.target.closest('[data-radio-url]');
+  if (!rCard) return;
+  playRadioStream(rCard.dataset.radioName, rCard.dataset.radioUrl, rCard.dataset.radioCountry);
+});
+
+async function loadPodcasts() {
+  const box = document.getElementById('podcastsList');
+  try {
+    const res = await fetch('https://itunes.apple.com/search?media=podcast&term=bilim+teknoloji+haber&limit=10');
+    const data = await res.json();
+    box.innerHTML = (data.results || []).map(p => `
+      <a href="${p.collectionViewUrl || p.feedUrl}" target="_blank" rel="noopener" class="card-surface rounded-xl p-3 flex items-center gap-3">
+        <img src="${p.artworkUrl100}" class="w-11 h-11 rounded-xl object-cover shrink-0" />
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-bold text-white truncate">${escapeHtml(p.collectionName)}</div>
+          <div class="text-[11px] text-zinc-400 truncate">${escapeHtml(p.artistName)} • ${escapeHtml(p.primaryGenreName)}</div>
+        </div>
+        <i class="fa-solid fa-arrow-up-right-from-square text-zinc-500 text-xs"></i>
+      </a>
+    `).join('');
+  } catch {}
+}
+
+function playRadioStream(name, url, country) {
+  const audio = document.getElementById('globalAudio');
+  const playerBar = document.getElementById('miniRadioPlayer');
+  document.getElementById('radioPlayerTitle').textContent = name;
+  document.getElementById('radioPlayerStatus').textContent = `Bağlanıyor... (${country})`;
+  playerBar.classList.remove('hidden');
+
+  audio.src = url;
+  audio.play().then(() => {
+    document.getElementById('radioPlayerStatus').textContent = `Canlı Yayın • ${country}`;
+    document.getElementById('radioPlayIcon').className = 'fa-solid fa-pause text-sm';
+  }).catch(() => {
+    document.getElementById('radioPlayerStatus').textContent = 'Yayın akışı desteklenmiyor, başka kanal seçin.';
+    document.getElementById('radioPlayIcon').className = 'fa-solid fa-play text-sm';
+  });
+}
+
+function toggleRadioPlay() {
+  const audio = document.getElementById('globalAudio');
+  const icon = document.getElementById('radioPlayIcon');
+  if (audio.paused) {
+    audio.play();
+    icon.className = 'fa-solid fa-pause text-sm';
+  } else {
+    audio.pause();
+    icon.className = 'fa-solid fa-play text-sm';
+  }
+}
+
+function stopRadio() {
+  const audio = document.getElementById('globalAudio');
+  audio.pause();
+  audio.src = '';
+  document.getElementById('miniRadioPlayer').classList.add('hidden');
+}
+
+// ============================================================================
+// PROFİL, KÜTÜPHANE & KAYNAK YÖNETİM PANELİ
+// ============================================================================
+function switchProfileSub(sub) {
+  ['saved', 'prefs', 'admin'].forEach(s => {
+    document.getElementById(`profSub-${s}`).classList.toggle('hidden', s !== sub);
+    const btn = document.getElementById(`profBtn-${s}`);
+    btn.className = s === sub
+      ? 'prof-sub-btn py-2 rounded-lg text-xs font-bold bg-emerald-500 text-black'
+      : 'prof-sub-btn py-2 rounded-lg text-xs font-bold text-zinc-400';
+  });
+  if (sub === 'saved') renderSavedLibrary();
+  if (sub === 'prefs') renderPreferencesPanel();
+  if (sub === 'admin') renderAdminPanel();
+}
+
+function renderSavedLibrary() {
+  const box = document.getElementById('profSub-saved');
+  box.innerHTML = state.savedItems.length
+    ? state.savedItems.map(i => createCardHtml(i)).join('')
+    : '<div class="card-surface p-6 rounded-2xl text-center text-xs text-zinc-400">Henüz kaydedilmiş içeriğiniz yok. Kartlardaki yer imi simgesine dokunarak kütüphanenize ekleyebilirsiniz.</div>';
+}
+
+function renderPreferencesPanel() {
+  const cats = [
+    { id: 'turkiye', label: 'Türkiye Gündemi' },
+    { id: 'dunya', label: 'Dünya Haberleri' },
+    { id: 'teknoloji', label: 'Teknoloji' },
+    { id: 'oyun', label: 'Oyun Dünyası' },
+    { id: 'spor', label: 'Spor & Futbol' },
+    { id: 'bilim', label: 'Bilim' },
+    { id: 'uzay', label: 'Uzay & Astronomi' },
+    { id: 'sinema', label: 'Kültür & Sinema' },
+    { id: 'mizah', label: 'Mizah & Sosyal' }
+  ];
+
+  document.getElementById('categoryTogglesList').innerHTML = cats.map(c => {
+    const enabled = !state.disabledCats.has(c.id);
+    return `
+      <div class="flex items-center justify-between py-1.5">
+        <span class="text-xs text-zinc-200">${c.label}</span>
+        <button onclick="toggleCategoryEnable('${c.id}')" class="px-3 py-1 rounded-full text-[11px] font-bold ${enabled ? 'bg-emerald-500/20 text-emerald-400' : 'bg-zinc-800 text-zinc-500'}">
+          ${enabled ? 'Aktif' : 'Kapalı'}
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  const hiddenBox = document.getElementById('hiddenSourcesList');
+  if (state.hiddenSources.size === 0) {
+    hiddenBox.textContent = 'Gizlenen kaynak yok.';
+  } else {
+    hiddenBox.innerHTML = [...state.hiddenSources].map(s => `
+      <span class="inline-flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 px-2.5 py-1 rounded-full mr-1.5 mb-1.5 text-zinc-300">
+        ${escapeHtml(s)}
+        <button onclick="unhideSource('${escapeHtml(s)}')" class="text-emerald-400 font-bold">×</button>
+      </span>
+    `).join('');
+  }
+}
+
+function toggleCategoryEnable(catId) {
+  if (state.disabledCats.has(catId)) state.disabledCats.delete(catId);
+  else state.disabledCats.add(catId);
+  saveState();
+  renderPreferencesPanel();
+  renderFeed(true);
+}
+
+function unhideSource(name) {
+  state.hiddenSources.delete(name);
+  saveState();
+  renderPreferencesPanel();
+  buildAllFeed();
+}
+
+function renderAdminPanel() {
+  const list = document.getElementById('adminSourcesStatusList');
+  list.innerHTML = state.sources.map(s => `
+    <div class="card-surface rounded-xl p-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full ${s.status === 'healthy' ? 'bg-emerald-400' : s.status === 'error' ? 'bg-rose-500' : 'bg-zinc-500'}"></span>
+          <span class="text-xs font-bold text-white truncate">${escapeHtml(s.name)}</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-400 uppercase">${s.category}</span>
+        </div>
+        <div class="text-[10px] text-zinc-500 truncate mt-0.5">${escapeHtml(s.url)}</div>
+        <div class="text-[10px] text-zinc-400 mt-0.5">
+          ${s.status === 'healthy' ? `Son başarılı: ${s.lastOk}` : (s.err ? `Hata: ${s.err}` : 'Bekliyor')}
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="toggleSourceActive('${s.id}')" class="px-2 py-1 rounded bg-zinc-900 text-[10px] font-semibold ${s.active ? 'text-emerald-400' : 'text-zinc-500'}">
+          ${s.active ? 'Aktif' : 'Pasif'}
+        </button>
+        <button onclick="removeSource('${s.id}')" class="px-2 py-1 rounded bg-rose-950/60 text-rose-400 text-[10px]">
+          Sil
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addCustomSource() {
+  const name = document.getElementById('newRssName').value.trim();
+  const type = document.getElementById('newRssType').value;
+  const category = document.getElementById('newRssCat').value;
+  const url = document.getElementById('newRssUrl').value.trim();
+  if (!name || !url) return alert('Lütfen kaynak adı ve URL girin.');
+
+  state.sources.unshift({
+    id: `custom_${Date.now()}`,
+    name,
+    type,
+    category,
+    url,
+    active: true,
+    status: 'pending',
+    lastOk: null,
+    err: null
+  });
+  saveState();
+  document.getElementById('newRssName').value = '';
+  document.getElementById('newRssUrl').value = '';
+  renderAdminPanel();
+  buildAllFeed();
+}
+
+function toggleSourceActive(id) {
+  const s = state.sources.find(x => x.id === id);
+  if (s) s.active = !s.active;
+  saveState();
+  renderAdminPanel();
+  buildAllFeed();
+}
+
+function removeSource(id) {
+  state.sources = state.sources.filter(x => x.id !== id);
+  saveState();
+  renderAdminPanel();
+}
+
+// ============================================================================
+// SEKME YÖNETİMİ & BAŞLATMA
+// ============================================================================
+function switchTab(tab) {
+  state.currentTab = tab;
+  document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+  document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+  document.getElementById('feedCategoryBar').classList.toggle('hidden', tab !== 'feed');
+
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.classList.remove('text-emerald-400');
+    btn.classList.add('text-zinc-500');
+  });
+  const activeNav = document.getElementById(`nav-${tab}`);
+  activeNav.classList.add('text-emerald-400');
+  activeNav.classList.remove('text-zinc-500');
+
+  if (tab === 'profile') renderSavedLibrary();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function refreshCurrentTab() {
+  if (state.currentTab === 'feed') buildAllFeed();
+  else if (state.currentTab === 'explore') loadSportsLeague();
+  else if (state.currentTab === 'videos') loadVideoTopic('teknoloji bilim');
+  else if (state.currentTab === 'radio') loadRadios();
+}
+
+document.querySelectorAll('.cat-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.cat-chip').forEach(c => {
+      c.className = 'cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap';
+    });
+    chip.className = 'cat-chip active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500 text-black whitespace-nowrap';
+    state.feedCategory = chip.dataset.cat;
+    renderFeed(true);
+  });
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  const cached = JSON.parse(localStorage.getItem('nexora_offline_feed_v3') || '[]');
+  if (cached.length) {
+    state.allItems = cached;
+    renderFeed(true);
+  }
+  loadQuickTicker();
+  buildAllFeed();
+  loadSportsLeague('tur.1');
+  loadSubreddit('Turkey');
+  loadWikipediaCards();
+  loadVisuals('nebula galaxy');
+  loadRadios('TR');
+  loadPodcasts();
+});
+</script>
+</body>
+</html>
